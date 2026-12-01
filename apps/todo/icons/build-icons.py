@@ -19,7 +19,7 @@ import pathlib
 import sys
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageDraw, ImageFilter
 except ModuleNotFoundError:  # pragma: no cover - a developer's local machine
     sys.exit("Pillow is not installed: pip install Pillow")
 
@@ -30,13 +30,25 @@ OUT = HERE.parent / "public"
 # The page the portrait's circle sits on in the Play Store export.
 PAPER = (255, 255, 255)
 
-# A maskable icon is cropped to whatever shape the launcher prefers. The spec's safe zone
-# is a centred circle of 80% of the canvas, but when Chrome cannot mint a WebAPK and pins a
-# plain shortcut instead, it hands this bitmap to Android unpadded as a whole 108dp adaptive
-# layer and the launcher shows only the middle 72dp. So the mark is fitted to Android's own
-# keyline, 66 of 108dp, which survives that crop and every mask shape inside it. The mark
-# is itself a circle filling its canvas, so scaling it to that fraction puts it exactly there.
-SAFE_CIRCLE = 66 / 108
+# How much of a maskable icon's canvas the portrait's disc spans.
+#
+# Chrome's WebAPK path, which is how the app is installed, does not hand the bitmap to
+# Android as a whole adaptive layer. It pads it first, so that the spec's 80% safe circle
+# lands on Android's 66dp keyline: the canvas becomes about 82.5 of the layer's 108dp, and
+# the launcher shows the middle 72dp. A disc fitted to the keyline (66/108 of the canvas,
+# what this used to be) therefore came out about 50dp across inside a 72dp mask, a small
+# disc on a ring of paper, where the native app's adaptive foreground spans 75.5dp and
+# fills the mask. 0.91 of 82.5dp is 75dp: the same slight overscan as the native icon.
+#
+# The cost is the plain shortcut Chrome pins when it cannot mint a WebAPK. That one passes
+# the bitmap through unpadded, so the disc is about 98dp in a 72dp mask and the launcher
+# crops it to the face and shoulders. The WebAPK is the path that matters.
+DISC = 0.91
+
+# Outside the disc a maskable canvas is still visible to any mask that is not a circle (a
+# squircle or rounded square reaches into the corners). White there reads as a plate, so
+# the corners are a heavily blurred, enlarged copy of the mark: the same colours, no edge.
+WASH_BLUR = 0.08
 
 
 def flat(image, size):
@@ -48,11 +60,21 @@ def flat(image, size):
 
 
 def maskable(image, size):
-    canvas = Image.new("RGB", (size, size), PAPER)
-    inner = round(size * SAFE_CIRCLE)
-    mark = image.resize((inner, inner), Image.LANCZOS)
+    """The disc filling the launcher's mask, over a wash of its own colours."""
+    wash_size = round(size * 1.5)
+    wash = flat(image, wash_size).filter(ImageFilter.GaussianBlur(size * WASH_BLUR))
+    trim = (wash_size - size) // 2
+    canvas = wash.crop((trim, trim, trim + size, trim + size))
+
+    inner = round(size * DISC)
+    disc = image.resize((inner, inner), Image.LANCZOS)
+    # The source is a square with white paper in its corners; keep only the disc so the
+    # wash, not the paper, shows round it.
+    mask = Image.new("L", (inner * 4, inner * 4), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, inner * 4 - 1, inner * 4 - 1), fill=255)
+    mask = mask.resize((inner, inner), Image.LANCZOS)
     offset = (size - inner) // 2
-    canvas.paste(mark, (offset, offset), mark)
+    canvas.paste(disc.convert("RGB"), (offset, offset), mask)
     return canvas
 
 
