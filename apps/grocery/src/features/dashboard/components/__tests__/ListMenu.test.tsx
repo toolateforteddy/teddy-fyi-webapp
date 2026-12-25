@@ -25,7 +25,7 @@ function mount(initial: GroceryList[], activeId = initial[0].id) {
     activeList: lists.find(l => l.id === activeId),
     setActiveListId,
   } as unknown as ReturnType<typeof useGrocery>)
-  const props = { onShare: vi.fn(), onJoin: vi.fn() }
+  const props = { onShare: vi.fn(), onCheckOffLink: vi.fn(), onJoin: vi.fn() }
   render(<ListMenu {...props} />)
   fireEvent.click(screen.getByRole('button', { name: /Home/ }))
   return props
@@ -84,10 +84,15 @@ describe('ListMenu', () => {
     expect(screen.queryByRole('menuitem', { name: /Delete/ })).not.toBeInTheDocument()
   })
 
-  it('hands Share and Join to the sheets', () => {
+  it('hands Share and the check-off link to the sheets', () => {
     const props = mount([row('a', 'Home')])
 
     fireEvent.click(screen.getByRole('menuitem', { name: /Share/ }))
     expect(props.onShare).toHaveBeenCalled()
+    expect(props.onCheckOffLink).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: /Home/ }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Check-off link' }))
+    expect(props.onCheckOffLink).toHaveBeenCalled()
   })
 })

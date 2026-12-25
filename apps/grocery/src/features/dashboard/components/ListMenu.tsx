@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Check, ChevronDown, Pencil, Plus, Share2, Trash2, UserPlus } from 'lucide-react'
+import { Check, ChevronDown, ListChecks, Pencil, Plus, Share2, Trash2, UserPlus } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { rowUserId } from '@/features/auth/utils/identity'
@@ -10,6 +10,7 @@ import { sortLists } from '@/features/grocery/utils/sort'
 
 interface ListMenuProps {
   onShare: () => void
+  onCheckOffLink: () => void
   onJoin: () => void
 }
 
@@ -17,10 +18,10 @@ type Mode = 'menu' | 'new' | 'rename'
 
 /**
  * The header's title, which is also the one place lists are managed: tap the list's name
- * for every list, and for new, rename, share, join and delete. It replaced a pencil that
+ * for every list, and for new, rename, share, check-off link, join and delete. It replaced a pencil that
  * toggled an edit panel, which was a mode to get into and back out of for what is a menu.
  */
-export function ListMenu({ onShare, onJoin }: ListMenuProps) {
+export function ListMenu({ onShare, onCheckOffLink, onJoin }: ListMenuProps) {
   const { user } = useAuth()
   const { lists, setLists, activeList, setActiveListId } = useGrocery()
   const [open, setOpen] = useState(false)
@@ -138,6 +139,10 @@ export function ListMenu({ onShare, onJoin }: ListMenuProps) {
               <MenuRow onClick={action(onShare)}>
                 <Share2 className="w-4 h-4 text-text-muted shrink-0" />
                 Share
+              </MenuRow>
+              <MenuRow onClick={action(onCheckOffLink)}>
+                <ListChecks className="w-4 h-4 text-text-muted shrink-0" />
+                Check-off link
               </MenuRow>
               <MenuRow onClick={action(onJoin)}>
                 <UserPlus className="w-4 h-4 text-text-muted shrink-0" />

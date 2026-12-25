@@ -15,6 +15,11 @@ export interface GroceryItem {
    * `features/grocery/utils/recentPurchase.ts`.
    */
   lastBoughtAt?: number;
+  /**
+   * Ticked by somebody holding a check-off link rather than by a member. The server's to
+   * set, and never uploaded; cleared here when a member toggles the item themselves.
+   */
+  boughtViaLink?: boolean;
   userId?: string;
   isActive: boolean;
   /** Nullable on the wire (`Option<String>` server-side); absent for an unfiled item. */

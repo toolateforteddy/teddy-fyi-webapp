@@ -261,7 +261,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         gesture: 'tap',
         verb: "Tap the list's name",
         what: 'Opens the list menu from the top bar',
-        then: 'Every list you have, to switch between, then New list, Rename, Share, Join a list and Delete. Delete is not offered for your last list.',
+        then: 'Every list you have, to switch between, then New list, Rename, Share, Check-off link, Join a list and Delete. Delete is not offered for your last list.',
       },
       {
         kind: 'rows',
@@ -275,6 +275,11 @@ export const HELP_SECTIONS: HelpSection[] = [
             term: 'The code under the link',
             detail:
               'The same invite, as 8 characters, for somebody you cannot send a link to. Read it out and they type it into Join a list.',
+          },
+          {
+            term: 'Check-off link',
+            detail:
+              'Lends the list to somebody for one trip. They open the link, see what is needed and check it off, with no account. Pick one store or the whole list, and how long it works. What they check shows as \u201cvia shared link\u201d in your cart, and you can turn a link off early.',
           },
           { term: 'Join a list', detail: 'Paste the link or type the 8 characters. The app joins, pulls everything down, and switches you to it.' },
           {

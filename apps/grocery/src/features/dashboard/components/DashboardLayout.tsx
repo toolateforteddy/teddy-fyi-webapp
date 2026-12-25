@@ -18,6 +18,7 @@ import { useAppLayout } from '@/hooks/useAppLayout'
 import { GroceryProvider, useGrocery, type SyncStatus } from '@/features/grocery/context/GroceryContext'
 import { AppNav, type NavItem } from './AppNav'
 import { ShareListSheet } from './ShareListSheet'
+import { CheckOffLinkSheet } from '@/features/checkoff/components/CheckOffLinkSheet'
 import { ListMenu } from './ListMenu'
 import { JoinListSheet } from './JoinListSheet'
 import { UpdateBanner } from '@/features/pwa/components/UpdateBanner'
@@ -141,6 +142,7 @@ function DashboardContent() {
 
   const [showSyncTooltip, setShowSyncTooltip] = useState(false)
   const [isShareOpen, setIsShareOpen] = useState(false)
+  const [isCheckOffOpen, setIsCheckOffOpen] = useState(false)
   const [isJoinOpen, setIsJoinOpen] = useState(false)
   const [isSetupOpen, setIsSetupOpen] = useState(false)
 
@@ -233,6 +235,10 @@ function DashboardContent() {
     },
   ]
 
+  const checkOffStores = stores
+    .filter(store => store.listId === activeList.id && !store.is_deleted)
+    .sort((a, b) => a.position - b.position)
+
   return (
     <div className="h-dvh overflow-hidden bg-canvas text-text-primary flex justify-center font-sans antialiased selection:bg-primary selection:text-on-primary">
       {/* App frame. Fixed to the viewport height with its own internal scroller,
@@ -263,7 +269,11 @@ function DashboardContent() {
           )}
         >
           {/* The list name is the title, and the menu of lists. */}
-          <ListMenu onShare={() => setIsShareOpen(true)} onJoin={() => setIsJoinOpen(true)} />
+          <ListMenu
+            onShare={() => setIsShareOpen(true)}
+            onCheckOffLink={() => setIsCheckOffOpen(true)}
+            onJoin={() => setIsJoinOpen(true)}
+          />
 
           {/* Actions & Sync Feedback */}
           <div className="flex items-center gap-2 shrink-0">
@@ -354,6 +364,13 @@ function DashboardContent() {
         isOpen={isShareOpen}
         onClose={() => setIsShareOpen(false)}
         activeListId={activeList.id}
+      />
+
+      <CheckOffLinkSheet
+        isOpen={isCheckOffOpen}
+        onClose={() => setIsCheckOffOpen(false)}
+        listId={activeList.id}
+        stores={checkOffStores}
       />
 
       <JoinListSheet

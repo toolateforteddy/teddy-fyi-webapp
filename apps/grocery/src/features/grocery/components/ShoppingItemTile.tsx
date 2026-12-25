@@ -49,15 +49,22 @@ export const ShoppingItemTile = memo(function ShoppingItemTile({
   }
 
   if (variant === 'inCart') {
+    // Faded part by part rather than as a tile, so "via shared link" stays readable: it is
+    // the one thing in the cart that is news.
     return (
       <button
         onClick={() => onToggle(item.id)}
-        className="flex items-center justify-between p-3 h-12 rounded-lg bg-surface-tile border border-success/25 text-left line-through cursor-pointer"
+        className="flex items-center justify-between p-3 h-12 rounded-lg bg-surface-tile border border-success/10 text-left cursor-pointer"
       >
-        <span className="text-sm font-medium truncate text-text-muted">
-          {item.name}
+        <span className="min-w-0 pr-2">
+          <span className="block text-sm font-medium truncate text-text-muted line-through opacity-35">
+            {item.name}
+          </span>
+          {item.boughtViaLink && (
+            <span className="block text-[10px] text-text-muted truncate">via shared link</span>
+          )}
         </span>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 opacity-35">
           <span className="text-[10px] text-text-subtle bg-inset px-1.5 py-0.5 rounded border border-line">
             {item.quantity}
           </span>

@@ -13,6 +13,9 @@ export const STORAGE_KEYS = {
   LIST_MEMBERS: 'grocery_list_members',
   // Ids of the lists this device has already offered the first-run setup sheet for.
   LIST_SETUP_OFFERED: 'grocery_list_setup_offered',
+  // Lists opened through a check-off link, by token, with any ticks not yet sent. See
+  // features/checkoff/sharedList.ts.
+  SHARED_LISTS: 'grocery_shared_lists',
   // 'system' | 'light' | 'dark'. Deliberately not cleared by "Clear Local
   // Cache" or by the fake-data purge in main.tsx: a display preference is not
   // list data, and resetting somebody's theme while fixing a sync problem is

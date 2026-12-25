@@ -11,6 +11,7 @@ export function normalizeItem(item: any): GroceryItem {
     isBought: remoteRaw.isBought !== undefined ? remoteRaw.isBought : remoteRaw.is_bought,
     timesBought: remoteRaw.timesBought !== undefined ? remoteRaw.timesBought : remoteRaw.times_bought,
     lastBoughtAt: remoteRaw.lastBoughtAt ?? remoteRaw.last_bought_at ?? undefined,
+    boughtViaLink: remoteRaw.boughtViaLink ?? remoteRaw.bought_via_link ?? false,
     userId: remoteRaw.userId || remoteRaw.user_id,
   }
 }
