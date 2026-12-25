@@ -124,6 +124,22 @@ describe('ShoppingPhase Component', () => {
     expect(applesUpdated.sync_state).toBe('PENDING_UPDATE')
   })
 
+  it('says which cart items came through a shared link, until a member toggles them', () => {
+    const items = mockItems.map(item =>
+      item.id === 'item-3' ? { ...item, boughtViaLink: true } : { ...item, isBought: true }
+    )
+    mockGroceryContext({ items })
+    render(<ShoppingPhase />)
+    selectTraderJoes()
+
+    expect(screen.getAllByText('via shared link')).toHaveLength(1)
+    const tile = screen.getByRole('button', { name: /Bananas.*via shared link/ })
+
+    fireEvent.click(tile)
+    const update = mockSetItems.mock.calls[0][0] as (prev: GroceryItem[]) => GroceryItem[]
+    expect(update(items).find(item => item.id === 'item-3')).toMatchObject({ isBought: false, boughtViaLink: false })
+  })
+
   it('should open confirmation dialog and complete trip when confirm is clicked', () => {
     render(<ShoppingPhase />)
 

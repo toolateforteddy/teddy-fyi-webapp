@@ -12,13 +12,13 @@
  * gets whatever index.html says and nothing React would have rendered: every
  * unfurler that matters (Slack, WhatsApp, iMessage, Discord, Facebook, X) reads
  * the HTML and runs no script. One index.html therefore means one preview for
- * every URL on the origin -- including the two that are *only ever* pasted to
- * somebody else, `/join/<code>` and `/invite/<code>`.
+ * every URL on the origin -- including the ones that are *only ever* pasted to
+ * somebody else, `/join/<code>`, `/invite/<code>` and `/shop#<token>`.
  *
  * So index.html carries a marked block of tags (see `MARKER_START`) and the Vite
- * plugin in vite.config.ts stamps out two more copies of the built document with
- * that block replaced. nginx serves those copies for the two invite prefixes. The
- * cost is two ~3 KiB HTML files and four lines of nginx; the SPA is unaffected,
+ * plugin in vite.config.ts stamps out one more copy per route of the built document with
+ * that block replaced. nginx serves those copies for those routes. The
+ * cost is a ~3 KiB HTML file and a few lines of nginx each; the SPA is unaffected,
  * because a variant differs from index.html only inside the block -- same bundle,
  * same theme script, and React still reads the real path out of the URL bar.
  *
@@ -77,7 +77,7 @@ export const DEFAULT_CARD: SocialCard = {
 }
 
 /**
- * The routes that get their own document. Both are links one person sends to
+ * The routes that get their own document. All are links one person sends to
  * another, which is the whole reason a preview is worth anything here.
  *
  * `/help` and `/link` are public too and deliberately not on this list: they are
@@ -97,6 +97,14 @@ export const ROUTE_CARDS: SocialCard[] = [
     title: 'Your invitation to Teddy Grocery',
     description:
       'You have been invited to Teddy Grocery, a shared grocery list for the whole house. Open this link to sign in and set up your account.',
+    url: null,
+    indexable: false,
+  },
+  {
+    file: 'shop.html',
+    title: 'A grocery list to check off',
+    description:
+      'Someone has sent you their grocery list. Open it to see what is needed and check things off as you shop. No account needed.',
     url: null,
     indexable: false,
   },

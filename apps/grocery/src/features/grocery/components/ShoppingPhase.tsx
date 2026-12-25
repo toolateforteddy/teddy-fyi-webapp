@@ -138,6 +138,7 @@ export function ShoppingPhase() {
         return {
           ...item,
           isBought: !item.isBought,
+          boughtViaLink: false,
           sync_state: 'PENDING_UPDATE',
           version: item.version + 1
         }
@@ -167,6 +168,7 @@ export function ShoppingPhase() {
           return {
             ...item,
             isBought: false,
+            boughtViaLink: false,
             isActive: false,
             timesBought: (item.timesBought || 0) + 1,
             lastBoughtAt: boughtAt,
@@ -436,7 +438,7 @@ export function ShoppingPhase() {
                   </h5>
                 </div>
 
-                <div className="tile-grid gap-2 opacity-35">
+                <div className="tile-grid gap-2">
                   {inCartItems.map((item) => (
                     <ShoppingItemTile key={item.id} item={item} variant="inCart" onToggle={toggleBought} />
                   ))}

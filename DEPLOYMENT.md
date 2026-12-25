@@ -354,7 +354,7 @@ itself, and HTTP caching remains what actually delivers a new build.
 - `/manifest.webmanifest` — `no-cache` too. It is neither content-hashed nor the
   entry document, so without this an installed app keeps an old name, icon or
   `start_url` after a deploy changes it.
-- `/join/*` and `/invite/*` — served `join.html` and `invite.html`, two copies of
+- `/join/*`, `/invite/*` and `/shop` — served `join.html`, `invite.html` and `shop.html`, copies of
   the built `index.html` carrying their own Open Graph tags so a pasted invite
   unfurls as an invitation rather than as the app's front page. Same `no-cache` as
   `index.html`, for the same reason: they name the same bundle.

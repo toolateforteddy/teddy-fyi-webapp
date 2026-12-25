@@ -5,6 +5,7 @@ import { JoinPage } from './JoinPage'
 import { InvitePage } from './InvitePage'
 import { HelpPage } from './HelpPage'
 import { NotFoundPage } from './NotFoundPage'
+import { SharedListPage } from './SharedListPage'
 import { ShareTargetPage } from './ShareTargetPage'
 import { AuthenticatedRoute } from './AuthenticatedRoute'
 import { DashboardLayout } from '@/features/dashboard/components/DashboardLayout'
@@ -47,6 +48,10 @@ export function AppRoutes() {
       {/* Same fallback as /join, and likelier to be hit: the code on the end of an account
           invite is a JWT, so there is far more of it for a link rewriter to truncate. */}
       <Route path="/invite" element={<InvitePage />} />
+
+      {/* A list handed over for checking off. Public because its whole point is that the
+          person holding the link needs no account; the token is in the fragment. */}
+      <Route path="/shop" element={<SharedListPage />} />
 
       {/* Web Share Target. Public for the same reason /link is: the share can
           arrive before the browser has a session, and bouncing it to /login
