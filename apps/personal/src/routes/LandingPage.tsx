@@ -32,9 +32,9 @@ export function LandingPage() {
             can&rsquo;t read yet.
           </p>
           <p>
-            <a href="https://echobound.teddy.fyi">EchoBound</a>, a deck-building roguelike. Draft a deck for
-            ranked play, or build your own and play your friends. You also design the AI that plays
-            your deck when someone else fights it.
+            <a href="https://echobound.teddy.fyi">EchoBound</a>, a deck-building roguelike where you design
+            the AI that plays your deck against everyone else. Draft for ranked play, or bring a
+            constructed deck and fight your friends.
           </p>
           {/* Plain anchors: each of these is a separate origin, not a route here. */}
           <p>
