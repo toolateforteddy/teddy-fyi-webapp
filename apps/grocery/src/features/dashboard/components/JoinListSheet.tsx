@@ -117,7 +117,7 @@ export function JoinListSheet({ isOpen, onClose }: JoinListSheetProps) {
       ) : (
         <form onSubmit={handleJoin} className="space-y-4">
           <div>
-            <label htmlFor="join-code" className="text-[10px] uppercase tracking-wider font-bold text-text-muted block mb-1.5">
+            <label htmlFor="join-code" className="text-xs font-bold text-text-muted block mb-1.5">
               Invite code or link
             </label>
             <input
@@ -128,7 +128,7 @@ export function JoinListSheet({ isOpen, onClose }: JoinListSheetProps) {
               value={joinCode}
               onChange={(e) => setJoinCode(inviteCodeFromPastedText(e.target.value))}
               autoFocus
-              className="w-full bg-inset border border-line rounded-lg py-2.5 px-3.5 text-center text-lg font-mono tracking-widest focus:outline-none focus:border-primary transition-colors text-text-primary placeholder:text-text-faint disabled:opacity-50"
+              className="w-full bg-inset border border-line rounded-lg py-2.5 px-3.5 text-center text-lg font-mono focus:outline-none focus:border-primary transition-colors text-text-primary placeholder:text-text-faint disabled:opacity-50"
             />
           </div>
 

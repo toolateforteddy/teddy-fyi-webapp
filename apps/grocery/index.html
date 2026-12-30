@@ -28,7 +28,7 @@
   <!-- Both of these are rewritten by the inline script below before first paint,
        and again by features/theme whenever the scheme changes. The values here
        are the dark scheme, which is what a browser that runs no script gets. -->
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#140C06" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Grocery" />
@@ -57,7 +57,7 @@
        a light-mode phone would flash a black screen on every launch. Hence a
        blocking inline script, and hence the duplication -- this is
        src/features/theme/theme.ts applyTheme() in the smallest form that can run
-       with nothing loaded. A test asserts the colours here match the stylesheet.
+       with nothing loaded. A test asserts the colours here match the palette.
 
        Dark is the fallback for anything that throws: private-mode localStorage,
        a browser with no matchMedia. This app was dark for its whole life. -->
@@ -73,7 +73,7 @@
               : 'dark';
         document.documentElement.setAttribute('data-theme', resolved);
         var themeColor = document.querySelector('meta[name="theme-color"]');
-        if (themeColor) themeColor.setAttribute('content', resolved === 'light' ? '#F7F2FA' : '#000000');
+        if (themeColor) themeColor.setAttribute('content', resolved === 'light' ? '#4A2B14' : '#140C06');
         var statusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
         if (statusBar) statusBar.setAttribute('content', resolved === 'light' ? 'default' : 'black-translucent');
       } catch (e) {
@@ -84,11 +84,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Only the Inter weights the app's classes use (font-medium through font-black, and 400
-       as the body weight). Nothing here names Source Code Pro -- font-mono is Tailwind's
-       system monospace stack -- and nothing sets Inter in italic, so neither is requested;
-       tests/fonts.test.ts holds this list to the classes in src/. -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Barlow Semi Condensed for everything, at the weights the app's classes use, and
+       Barlow Condensed bold for the headings (font-display). tests/fonts.test.ts holds
+       this list to the classes in src/. -->
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     /* Tailwind v4 emits oklch(), color-mix() and @property with no fallbacks, so
        it requires Safari / iOS 16.4+ (March 2023). Below that nearly every color

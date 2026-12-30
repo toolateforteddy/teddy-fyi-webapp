@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useGrocery } from '@/features/grocery/context/GroceryContext'
-import { Plus, Check, Sparkles, AlertCircle } from 'lucide-react'
+import { Plus, Check, AlertCircle } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { DEFAULT_RECOMMENDATIONS } from '../config/constants'
 import { recommendationsFromHistory } from '../utils/recommendations'
@@ -146,12 +146,9 @@ export function PlanningPhase() {
 
         {/* Recommendation Tray */}
         <div className="flex flex-col gap-2.5 min-h-0">
-          <div className="flex items-center gap-1.5 px-1 min-w-0">
-            <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
-            <h4 className="text-xs font-bold tracking-widest text-text-muted uppercase truncate">
-              Recommendations
-            </h4>
-          </div>
+          <h2 className="h-9 flex items-center border-b-[3px] border-text-primary font-display text-[23px] font-bold">
+            Recommendations
+          </h2>
 
           {/* The recommendation grid's 140px is deliberately below the item tiles'
               160px: it is still two columns on a phone, and two rather than one in
@@ -176,9 +173,9 @@ export function PlanningPhase() {
                     onClick={() => handleAddRecommendation(rec.name)}
                     disabled={isAdded}
                     // A suggestion is a tinted pill with the + leading, so it reads at a glance as
-                    // not yet on the list -- unlike the list's own rows, which are square and grey.
+                    // not yet on the list -- unlike the list's own rows, which are only ruled.
                     className={cn(
-                      "flex items-center gap-1.5 text-left px-3 h-9 rounded-full border transition-all cursor-pointer min-w-0",
+                      "flex items-center gap-1.5 text-left px-3 h-9 rounded-md border transition-all cursor-pointer min-w-0",
                       isAdded
                         ? "bg-success/10 border-success/40 text-success-strong"
                         : "bg-primary/10 border-primary/40 text-primary hover:bg-primary/20"
@@ -187,7 +184,7 @@ export function PlanningPhase() {
                     {isAdded
                       ? <Check className="w-3.5 h-3.5 shrink-0" />
                       : <Plus className="w-3.5 h-3.5 shrink-0" />}
-                    <span className="text-xs font-semibold truncate">
+                    <span className="text-sm font-medium truncate">
                       {rec.name}
                     </span>
                   </button>
@@ -199,15 +196,15 @@ export function PlanningPhase() {
         </div>
 
         {/* Current List Progress */}
-        <div className="space-y-2.5">
-          <h4 className="text-xs font-bold tracking-widest text-text-muted px-1 uppercase">
+        <div>
+          <h2 className="h-9 flex items-center border-b-[3px] border-text-primary font-display text-[23px] font-bold">
             Your List
-          </h4>
+          </h2>
 
-          <div className="bg-surface-tile border border-line-faint rounded-xl divide-y divide-line-faint overflow-hidden">
+          <div className="tile-grid">
             {plannedItems.map((itemName, index) => (
-              <div key={index} className="flex items-center justify-between p-3.5 text-sm">
-                <span className="font-medium text-text-primary">{itemName}</span>
+              <div key={index} className="min-w-0 min-h-11 py-1.5 flex items-center border-b border-line">
+                <span className="text-lg leading-tight font-medium text-text-primary break-words line-clamp-2">{itemName}</span>
               </div>
             ))}
           </div>

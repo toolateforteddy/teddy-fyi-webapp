@@ -172,13 +172,13 @@ export function JoinPage() {
             <BadLink />
           ) : stage === 'joined' ? (
             <div className="space-y-1.5">
-              <h1 className="text-2xl font-black tracking-tight">You&apos;re on the list</h1>
+              <h1 className="text-2xl font-bold">You&apos;re on the list</h1>
               <p className="text-xs text-text-muted max-w-[300px]">Opening it now.</p>
             </div>
           ) : (
             <>
               <div className="space-y-1.5">
-                <h1 className="text-2xl font-black tracking-tight">
+                <h1 className="text-2xl font-bold">
                   You&apos;ve been invited to a list
                 </h1>
                 <p className="text-xs text-text-muted max-w-[300px]">
@@ -188,7 +188,7 @@ export function JoinPage() {
               </div>
 
               <div className="w-full bg-inset border border-line rounded-xl py-3.5 flex items-center justify-center">
-                <span className="text-xl font-mono font-bold tracking-widest text-primary">
+                <span className="text-xl font-mono font-bold text-primary">
                   {code}
                 </span>
               </div>
@@ -219,7 +219,7 @@ export function JoinPage() {
                 </button>
               ) : (
                 <div className="flex flex-col items-center gap-3">
-                  <p className="text-[11px] text-text-muted max-w-[280px]">
+                  <p className="text-xs text-text-muted max-w-[280px]">
                     Sign in and you&apos;ll be added to the list straight away.
                   </p>
                   <div
@@ -241,7 +241,7 @@ export function JoinPage() {
             </>
           )}
 
-          <div className="flex items-center gap-1.5 text-[10px] text-text-subtle font-medium bg-inset/40 border border-line-faint/60 px-3 py-1.5 rounded-full">
+          <div className="flex items-center gap-1.5 text-xs text-text-subtle font-medium bg-inset/40 border border-line-faint/60 px-3 py-1.5 rounded-md">
             <ShieldCheck className="w-3.5 h-3.5 text-success" />
             <span>Invites are single use and expire</span>
           </div>
@@ -259,7 +259,7 @@ export function JoinPage() {
 function BadLink() {
   return (
     <div className="space-y-1.5">
-      <h1 className="text-2xl font-black tracking-tight">This invite link is incomplete</h1>
+      <h1 className="text-2xl font-bold">This invite link is incomplete</h1>
       <p className="text-xs text-text-muted max-w-[300px]">
         The code at the end of it is missing or was cut short. Ask whoever sent it to share
         the list again — or open the app and type the code into Join List.

@@ -10,7 +10,7 @@ import { Share } from 'lucide-react'
  */
 export function IosInstallSteps() {
   return (
-    <ol className="space-y-1.5 text-[11px] text-text-muted leading-relaxed">
+    <ol className="space-y-1.5 text-xs text-text-muted leading-relaxed">
       <li className="flex gap-2">
         <span className="text-primary font-semibold shrink-0">1.</span>
         <span className="flex items-center gap-1 flex-wrap">

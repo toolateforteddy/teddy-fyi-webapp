@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { flushSync } from 'react-dom'
 import { useGrocery } from '@/features/grocery/context/GroceryContext'
-import { Check, MapPin, MapPinOff, ChevronDown } from 'lucide-react'
+import { MapPin, ChevronDown } from 'lucide-react'
 import type { GroceryItem } from '@/types/grocery'
 import { cn } from '@/utils/cn'
 import { DEFAULT_STORES, DEFAULT_CATEGORIES } from '../config/constants'
@@ -10,7 +10,11 @@ import { STORAGE_KEYS } from '@/config/storageKeys'
 import { mappedStoreIds, isOffMappingAtStore, addStoreMapping } from '../utils/storeMapping'
 import { useGroceryStream } from '@/features/sync/hooks/useGroceryStream'
 import { useOpenListSetup } from '../context/ListSetupContext'
+import { inSlot, useShellSlots } from '@/features/dashboard/context/shellSlots'
+import { AisleHeading } from './AisleHeading'
+import { HeaderCount } from './HeaderCount'
 import { ShoppingItemTile } from './ShoppingItemTile'
+import { StoreMenu } from './StoreMenu'
 
 /**
  * Runs a state update inside a View Transition when the browser supports one.
@@ -49,6 +53,17 @@ export function ShoppingPhase() {
     handleManualSync,
   } = useGrocery()
   const openListSetup = useOpenListSetup()
+  const { title: titleSlot, action: actionSlot } = useShellSlots()
+
+  // Aisles start open and fold for as long as this screen is up, as on Need.
+  const [collapsedAisleIds, setCollapsedAisleIds] = useState<ReadonlySet<string>>(() => new Set())
+  const toggleAisle = (aisleId: string) => {
+    setCollapsedAisleIds(prev => {
+      const next = new Set(prev)
+      if (!next.delete(aisleId)) next.add(aisleId)
+      return next
+    })
+  }
 
   const [rawSelectedStoreId, setSelectedStoreId] = useState<string | null>(() => {
     return storage.getItem<string | null>(STORAGE_KEYS.SELECTED_STORE_ID, null)
@@ -243,12 +258,7 @@ export function ShoppingPhase() {
       }))
   }, [items, activeListId, selectedStoreId, itemStoreInfos, activeStores])
 
-  // Split to buy vs in cart
-  const { toBuyItems, inCartItems } = useMemo(() => {
-    const toBuy = activeItems.filter(item => !item.isBought)
-    const inCart = activeItems.filter(item => item.isBought)
-    return { toBuyItems: toBuy, inCartItems: inCart }
-  }, [activeItems])
+  const inCartItems = useMemo(() => activeItems.filter(item => item.isBought), [activeItems])
 
   // What the completion dialog asks about: things in the cart that this store is
   // not mapped for. Derived at completion time rather than tracked as you shop,
@@ -260,70 +270,34 @@ export function ShoppingPhase() {
           .filter(item => isOffMappingAtStore(itemStoreInfos, item.id, activeListId, selectedStoreId))
           .sort((a, b) => a.name.localeCompare(b.name))
 
-  const progressPercent = useMemo(() => {
-    if (activeItems.length === 0) return 0
-    return Math.round((inCartItems.length / activeItems.length) * 100)
-  }, [inCartItems.length, activeItems.length])
-
-  // Group to-buy items by category
-  const toBuyByCategory = useMemo(() => {
-    const groups = activeCategories.reduce((acc, cat) => {
-      const catItems = toBuyItems.filter(item => item.categoryId === cat.id)
-      if (catItems.length > 0) {
-        const sortedItems = [...catItems].sort((a, b) => a.name.localeCompare(b.name))
-        acc.push({ category: cat, items: sortedItems })
-      }
-      return acc
-    }, [] as Array<{ category: typeof categories[0]; items: GroceryItem[] }>)
-
-    const uncategorizedToBuyItems = toBuyItems.filter(
-      item => !item.categoryId || !activeCategories.some(cat => cat.id === item.categoryId)
-    )
-
-    if (uncategorizedToBuyItems.length > 0) {
-      const sortedUncategorized = [...uncategorizedToBuyItems].sort((a, b) => a.name.localeCompare(b.name))
-      groups.push({
-        category: {
-          id: '-1',
-          name: 'Uncategorized',
-          position: 999,
-          listId: activeListId,
-          sync_state: 'SYNCED',
-          version: 1,
-          is_deleted: false
-        },
-        items: sortedUncategorized
-      })
-    }
-
-    return groups
-  }, [activeCategories, toBuyItems, activeListId])
+  // Every item under its aisle, bought ones included: a tick leaves its row where it was.
+  const aisles = useMemo(() => {
+    const byName = (a: GroceryItem, b: GroceryItem) => a.name.localeCompare(b.name)
+    const known = new Set(activeCategories.map(category => category.id))
+    return [
+      ...activeCategories.map(({ id, name }) => ({
+        id,
+        name,
+        items: activeItems.filter(item => item.categoryId === id).sort(byName),
+      })),
+      {
+        id: '-1',
+        name: 'Uncategorized',
+        items: activeItems.filter(item => !item.categoryId || !known.has(item.categoryId)).sort(byName),
+      },
+    ].filter(aisle => aisle.items.length > 0)
+  }, [activeCategories, activeItems])
 
   return (
-    <div className="space-y-5 flex-1 flex flex-col min-h-0 animate-in fade-in duration-200">
-      {activeStores.length > 0 && (
-      <div>
-        <div aria-label="Store" role="group" className="flex flex-wrap gap-2 animate-in fade-in duration-200">
-          {activeStores.map((store) => {
-            const isSelected = store.id === selectedStoreId
-            return (
-              <button
-                key={store.id}
-                onClick={() => setSelectedStoreId(isSelected ? null : store.id)}
-                className={cn(
-                  "flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold transition-all duration-200 active:scale-95 cursor-pointer",
-                  isSelected
-                    ? "bg-primary text-on-primary border-primary shadow-[var(--shadow-primary-glow)]"
-                    : "bg-surface-tile border-line-faint hover:border-line text-text-muted hover:text-text-primary"
-                )}
-              >
-                <MapPin className={cn("w-3.5 h-3.5", isSelected ? "text-on-primary" : "text-primary")} />
-                {store.name}
-              </button>
-            )
-          })}
-        </div>
-      </div>
+    <div className="flex-1 flex flex-col min-h-0 animate-in fade-in duration-200">
+      {inSlot(
+        titleSlot,
+        selectedStore ? (
+          <StoreMenu stores={activeStores} selected={selectedStore} onSelect={setSelectedStoreId} />
+        ) : (
+          <h1 className="font-display text-[28px] leading-tight font-bold">Shopping</h1>
+        ),
+        selectedStore && <StoreMenu stores={activeStores} selected={selectedStore} onSelect={setSelectedStoreId} />
       )}
 
       {/* Main Shopping Layout */}
@@ -347,115 +321,88 @@ export function ShoppingPhase() {
           )}
         </div>
       ) : !selectedStoreId ? (
-        // Nothing to say: the store chips above are the whole of this state.
-        null
+        <div role="group" aria-label="Store">
+          {activeStores.map(store => (
+            <button
+              key={store.id}
+              type="button"
+              onClick={() => setSelectedStoreId(store.id)}
+              className="w-full h-14 flex items-center border-b border-line text-left font-display text-[23px] font-bold text-text-primary active:bg-surface-hover cursor-pointer"
+            >
+              <span className="truncate">{store.name}</span>
+            </button>
+          ))}
+        </div>
       ) : (
-        <div className="space-y-6 flex-1 flex flex-col min-h-0">
-          
-          {/* Trip progress: a bar, no caption. The count is the In Cart heading below. */}
-          <div
-            role="progressbar"
-            aria-label="Trip progress"
-            aria-valuenow={progressPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="w-full bg-inset h-1 rounded-full overflow-hidden shrink-0"
-          >
-            <div
-              className="bg-primary h-full transition-all duration-300 ease-out"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
+        <div className="space-y-3 flex-1">
+          <HeaderCount
+            count={activeItems.length - inCartItems.length}
+            label="left to get"
+            doneLabel={inCartItems.length > 0 ? 'Everything is in the cart' : undefined}
+          />
 
-          {/* Active Needed Items */}
-          <div className="space-y-4 flex-1 overflow-y-auto overscroll-contain">
-            {toBuyItems.length === 0 ? (
-              <Check aria-label="Everything is in the cart" className="w-10 h-10 text-success mx-auto my-8" />
-            ) : (
-              toBuyByCategory.map(({ category, items: categoryItems }) => (
-                <div key={category.id} className="space-y-2">
-                  <h5 className="text-[10px] font-bold tracking-widest text-text-muted px-1 uppercase flex items-center gap-1">
-                    {category.icon && <span className="text-xs normal-case">{category.icon}</span>}
-                    <span>{category.name}</span>
-                  </h5>
-
-                  {/* Fluid responsive columns layout */}
-                  <div className="tile-grid gap-2">
-                    {categoryItems.map((item) => (
-                      <ShoppingItemTile key={item.id} item={item} variant="toBuy" onToggle={toggleBought} />
+          {aisles.map(({ id, name, items: aisleItems }) => {
+            const isOpen = !collapsedAisleIds.has(id)
+            return (
+              <section key={id}>
+                <AisleHeading
+                  name={name}
+                  count={aisleItems.filter(item => !item.isBought).length}
+                  isOpen={isOpen}
+                  onToggle={() => toggleAisle(id)}
+                />
+                {isOpen && (
+                  <div className="tile-grid">
+                    {aisleItems.map(item => (
+                      <ShoppingItemTile key={item.id} item={item} onToggle={toggleBought} />
                     ))}
                   </div>
-                </div>
-              ))
-            )}
-
-            {/* Things this store is not mapped for. Collapsed by default: the
-                point of store isolation is a short list, and this is the escape
-                hatch from it, not a second list. */}
-            {offMappingItems.length > 0 && (
-              <div className="space-y-2 pt-4 border-t border-line-faint">
-                <button
-                  onClick={() => setIsOffMappingOpen(open => !open)}
-                  aria-expanded={isOffMappingOpen}
-                  className="w-full flex items-center justify-between px-1 cursor-pointer group"
-                >
-                  <h5 className="text-[10px] font-bold tracking-widest text-text-muted uppercase flex items-center gap-1.5 group-hover:text-text-secondary">
-                    <MapPinOff className="w-3 h-3" />
-                    Not usually here ({offMappingItems.length})
-                  </h5>
-                  <ChevronDown
-                    className={cn(
-                      "w-4 h-4 text-text-muted transition-transform duration-200",
-                      isOffMappingOpen && "rotate-180"
-                    )}
-                  />
-                </button>
-
-                {isOffMappingOpen && (
-                  <div className="space-y-2 animate-in fade-in duration-200">
-                    <div className="tile-grid gap-2">
-                      {offMappingItems.map(({ item, usuallyAt }) => (
-                        <ShoppingItemTile
-                          key={item.id}
-                          item={item}
-                          variant="offMapping"
-                          usuallyAt={usuallyAt}
-                          onToggle={toggleBought}
-                        />
-                      ))}
-                    </div>
-                  </div>
                 )}
-              </div>
-            )}
+              </section>
+            )
+          })}
 
-            {/* Collapsible/Faded "In Cart" Section */}
-            {inCartItems.length > 0 && (
-              <div className="space-y-2 pt-4 border-t border-line-faint">
-                <div className="flex items-center justify-between px-1">
-                  <h5 className="text-[10px] font-bold tracking-widest text-success uppercase">
-                    In Cart ({inCartItems.length})
-                  </h5>
-                </div>
+          {/* Things this store is not mapped for. Collapsed by default: the
+              point of store isolation is a short list, and this is the escape
+              hatch from it, not a second list. */}
+          {offMappingItems.length > 0 && (
+            <section>
+              <button
+                type="button"
+                onClick={() => setIsOffMappingOpen(open => !open)}
+                aria-expanded={isOffMappingOpen}
+                className="w-full h-11 flex items-center justify-between border-b border-line text-left text-sm font-semibold text-text-muted cursor-pointer"
+              >
+                Not usually here ({offMappingItems.length})
+                <ChevronDown className={cn('w-5 h-5 transition-transform duration-200', isOffMappingOpen && 'rotate-180')} />
+              </button>
 
-                <div className="tile-grid gap-2">
-                  {inCartItems.map((item) => (
-                    <ShoppingItemTile key={item.id} item={item} variant="inCart" onToggle={toggleBought} />
+              {isOffMappingOpen && (
+                <div className="tile-grid">
+                  {offMappingItems.map(({ item, usuallyAt }) => (
+                    <ShoppingItemTile key={item.id} item={item} usuallyAt={usuallyAt} onToggle={toggleBought} />
                   ))}
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </section>
+          )}
 
-          {/* Complete Trip Action Bar */}
-          {inCartItems.length > 0 && (
-            <div className="sticky bottom-0 bg-canvas pt-2 pb-1 z-30">
+          {inCartItems.length > 0 && inSlot(
+            actionSlot,
+            <button
+              type="button"
+              onClick={openConfirmTrip}
+              className="h-12 px-4 rounded-lg bg-primary text-on-primary text-base font-semibold whitespace-nowrap active:scale-95 transition-transform cursor-pointer"
+            >
+              Finish trip
+            </button>,
+            <div className="sticky -bottom-4 bg-canvas pt-2 pb-4 z-30">
               <button
+                type="button"
                 onClick={openConfirmTrip}
-                className="w-full bg-success hover:bg-success-hover text-on-success font-bold py-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 text-sm shadow-[var(--shadow-success-glow)]"
+                className="w-full h-12 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-base font-semibold transition-colors cursor-pointer"
               >
-                <Check className="w-5 h-5 stroke-[2.5]" />
-                Complete Shopping Trip
+                Finish trip
               </button>
             </div>
           )}
@@ -475,7 +422,7 @@ export function ShoppingPhase() {
 
         {offMappingInCart.length > 0 && (
           <div className="mb-6 space-y-2.5 rounded-xl border border-line bg-inset p-3">
-            <p className="text-[11px] font-semibold text-text-muted">
+            <p className="text-xs font-semibold text-text-muted">
               Buy at {selectedStore ? selectedStore.name : 'this store'} from now on
             </p>
 
@@ -509,7 +456,7 @@ export function ShoppingPhase() {
           </button>
           <button
             onClick={handleCompleteTrip}
-            className="bg-success hover:bg-success-hover text-on-success text-xs font-bold py-2.5 rounded-lg transition-colors cursor-pointer"
+            className="bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             That&apos;s a wrap
           </button>

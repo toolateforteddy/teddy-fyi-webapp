@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { ShoppingBag, Calendar } from 'lucide-react'
-import { AppNav, type NavItem } from '../AppNav'
+import { BottomNav, NavRail, type NavItem } from '../AppNav'
 
 const items: NavItem[] = [
   { path: '/', label: 'Need', icon: ShoppingBag },
@@ -12,7 +12,11 @@ const items: NavItem[] = [
 function renderNav(placement: 'bottom' | 'rail', currentPath = '/', labelled = false) {
   return render(
     <MemoryRouter>
-      <AppNav items={items} currentPath={currentPath} placement={placement} labelled={labelled} />
+      {placement === 'bottom' ? (
+        <BottomNav items={items} currentPath={currentPath} actionRef={() => {}} />
+      ) : (
+        <NavRail items={items} currentPath={currentPath} labelled={labelled} />
+      )}
     </MemoryRouter>
   )
 }

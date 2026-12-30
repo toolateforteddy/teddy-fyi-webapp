@@ -108,7 +108,7 @@ function AddNeededItemForm({
                 role="option"
                 aria-selected="false"
                 onClick={() => setNewItemName(suggestion)}
-                className="text-xs bg-surface-raised border border-line hover:border-primary text-text-muted hover:text-primary rounded-full px-3 py-1 transition-all cursor-pointer"
+                className="text-xs bg-surface-raised border border-line hover:border-primary text-text-muted hover:text-primary rounded-md px-3 py-1 transition-all cursor-pointer"
               >
                 {suggestion}
               </button>
@@ -119,7 +119,7 @@ function AddNeededItemForm({
         {/* Quantity and Category Grid */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-[10px] uppercase tracking-wider font-bold text-text-muted block mb-1">
+            <label className="text-xs font-bold text-text-muted block mb-1">
               Quantity
             </label>
             <input
@@ -131,7 +131,7 @@ function AddNeededItemForm({
           </div>
 
           <div>
-            <label className="text-[10px] uppercase tracking-wider font-bold text-text-muted block mb-1">
+            <label className="text-xs font-bold text-text-muted block mb-1">
               Category
             </label>
             <select

@@ -56,7 +56,7 @@ function SharedList({ token }: { token: string }) {
   return (
     <Frame>
       <header className="pb-4">
-        <h1 className="text-2xl font-black tracking-tight break-words">{list.listName}</h1>
+        <h1 className="font-display text-[32px] leading-tight font-bold break-words">{list.listName}</h1>
         {list.storeName && <p className="text-sm text-text-muted">{list.storeName}</p>}
       </header>
 
@@ -79,7 +79,7 @@ function SharedList({ token }: { token: string }) {
           </Section>
         ))}
         {inCart.length > 0 && (
-          <Section title={`In cart (${inCart.length})`} className="pt-4 border-t border-line-faint">
+          <Section title={`In cart (${inCart.length})`}>
             {inCart.map(item => <ItemRow key={item.id} item={item} onChange={setBought} />)}
           </Section>
         )}
@@ -88,11 +88,11 @@ function SharedList({ token }: { token: string }) {
   )
 }
 
-function Section({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className={cn('space-y-2', className)}>
-      <h2 className="text-[10px] font-bold tracking-widest text-text-muted uppercase">{title}</h2>
-      <div className="space-y-2">{children}</div>
+    <section>
+      <h2 className="h-9 flex items-center border-b-[3px] border-text-primary font-display text-[23px] font-bold">{title}</h2>
+      {children}
     </section>
   )
 }
@@ -107,11 +107,11 @@ function ItemRow({ item, onChange }: { item: SharedItem; onChange: (id: string, 
       role="checkbox"
       aria-checked={item.isBought}
       onClick={() => onChange(item.id, !item.isBought)}
-      className="w-full min-h-14 flex items-center gap-3 px-3 py-2 rounded-lg bg-surface-tile border border-line-faint text-left active:scale-[0.99] transition-transform cursor-pointer"
+      className="w-full min-h-14 flex items-center gap-3 py-2 border-b border-line text-left active:bg-surface-hover cursor-pointer"
     >
       <Box className={cn('w-5 h-5 shrink-0', item.isBought ? 'text-success' : 'text-text-muted')} />
       <span className="flex-1 min-w-0">
-        <span className={cn('block text-base font-semibold break-words', item.isBought ? 'line-through text-text-muted' : 'text-text-primary')}>
+        <span className={cn('block text-lg font-medium break-words', item.isBought ? 'line-through text-text-muted' : 'text-text-primary')}>
           {item.name}
         </span>
         {item.notes && <span className="block text-xs text-text-muted break-words">{item.notes}</span>}

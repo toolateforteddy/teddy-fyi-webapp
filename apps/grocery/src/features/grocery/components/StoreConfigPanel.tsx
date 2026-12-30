@@ -135,13 +135,13 @@ export function StoreConfigPanel({ onBack, showToast }: StoreConfigPanelProps) {
         </button>
         <div>
           <h3 className="text-base font-bold text-text-primary">Stores</h3>
-          <p className="text-[11px] text-text-muted">Configure active stores for filtering grocery lists</p>
+          <p className="text-xs text-text-muted">Configure active stores for filtering grocery lists</p>
         </div>
       </div>
 
       {/* Add Store Form */}
       <div className="space-y-2">
-        <label className="text-[10px] uppercase tracking-wider font-bold text-text-muted px-1 block">
+        <label className="text-xs font-bold text-text-muted px-1 block">
           Add New Store
         </label>
         <form onSubmit={handleAddStore} className="flex gap-2">
@@ -163,7 +163,7 @@ export function StoreConfigPanel({ onBack, showToast }: StoreConfigPanelProps) {
 
       {/* Stores List */}
       <div className="space-y-2.5">
-        <label className="text-[10px] uppercase tracking-wider font-bold text-text-muted px-1 block">
+        <label className="text-xs font-bold text-text-muted px-1 block">
           Stores List ({activeStores.length})
         </label>
         

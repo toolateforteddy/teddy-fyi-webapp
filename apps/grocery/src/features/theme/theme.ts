@@ -2,7 +2,7 @@
  * The two schemes: what they are called and the few values about them that are
  * not CSS.
  *
- * The palette itself lives in packages/shared/theme.css. What has to be
+ * The palette itself lives in src/palette.css. What has to be
  * duplicated here is anything a <meta> tag needs, because a meta tag cannot read
  * a custom property -- there is a test that fails when these drift from the
  * stylesheet.
@@ -22,12 +22,12 @@ export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light',
 
 /**
  * The colour the browser paints its own chrome with -- Android's title bar, the
- * iOS status bar area, the task-switcher card. It has to be the page colour, so
- * these are --palette-canvas for each scheme, copied.
+ * iOS status bar area, the task-switcher card. It runs into the top bar, so these are
+ * --palette-header for each scheme, copied.
  */
 export const THEME_COLORS: Record<ResolvedTheme, string> = {
-  dark: '#000000',
-  light: '#F7F2FA',
+  dark: '#140C06',
+  light: '#4A2B14',
 }
 
 /**

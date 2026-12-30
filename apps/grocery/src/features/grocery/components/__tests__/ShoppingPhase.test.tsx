@@ -80,11 +80,10 @@ describe('ShoppingPhase Component', () => {
     mockGroceryContext()
   })
 
-  it('shows only the store chips until a store is picked', () => {
+  it('shows only the stores until a store is picked', () => {
     render(<ShoppingPhase />)
 
     expect(screen.getByRole('button', { name: /Trader Joes/ })).toBeInTheDocument()
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
     expect(screen.queryByText('Apples')).not.toBeInTheDocument()
   })
 
@@ -96,7 +95,6 @@ describe('ShoppingPhase Component', () => {
     fireEvent.click(traderJoesBtn)
 
     // Active store list should be visible now, with apples (Trader Joes) and bananas (mockItemStoreInfos has no mapping for bananas, so it displays everywhere)
-    expect(screen.getByRole('progressbar', { name: 'Trip progress' })).toBeInTheDocument()
     expect(screen.getByText('Apples')).toBeInTheDocument()
     expect(screen.getByText('Bananas')).toBeInTheDocument()
     
@@ -124,6 +122,41 @@ describe('ShoppingPhase Component', () => {
     expect(applesUpdated.sync_state).toBe('PENDING_UPDATE')
   })
 
+  it('leaves a bought item in its aisle, ticked, beside what is still to get', () => {
+    render(<ShoppingPhase />)
+    selectTraderJoes()
+
+    const rows = screen.getAllByRole('button', { name: /Apples|Bananas/ })
+    expect(rows.map(row => [row.textContent, row.getAttribute('aria-pressed')])).toEqual([
+      ['Apples3', 'false'],
+      ['Bananas', 'true'],
+    ])
+  })
+
+  it('folds an aisle away and back', () => {
+    render(<ShoppingPhase />)
+    selectTraderJoes()
+
+    const produce = screen.getByRole('button', { name: 'Produce' })
+    fireEvent.click(produce)
+    expect(screen.queryByText('Apples')).not.toBeInTheDocument()
+    fireEvent.click(produce)
+    expect(screen.getByText('Apples')).toBeInTheDocument()
+  })
+
+  it('moves to another store from the title', () => {
+    render(<ShoppingPhase />)
+    selectTraderJoes()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trader Joes' }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Costco' }))
+
+    expect(screen.getByRole('heading', { name: 'Costco' })).toBeInTheDocument()
+    expect(screen.getByText('Milk')).toBeInTheDocument()
+    expect(screen.queryByText('Apples')).not.toBeInTheDocument()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
   it('says which cart items came through a shared link, until a member toggles them', () => {
     const items = mockItems.map(item =>
       item.id === 'item-3' ? { ...item, boughtViaLink: true } : { ...item, isBought: true }
@@ -147,8 +180,8 @@ describe('ShoppingPhase Component', () => {
     const traderJoesBtn = screen.getByRole('button', { name: /Trader Joes/ })
     fireEvent.click(traderJoesBtn)
 
-    // In Cart bananas exists, so Complete Shopping Trip button is visible
-    const completeTripBtn = screen.getByRole('button', { name: /Complete Shopping Trip/ })
+    // In Cart bananas exists, so Finish trip button is visible
+    const completeTripBtn = screen.getByRole('button', { name: /Finish trip/ })
     fireEvent.click(completeTripBtn)
 
     // Dialog should open
@@ -190,7 +223,7 @@ describe('ShoppingPhase Component', () => {
     ]
     render(<ShoppingPhase />)
     fireEvent.click(screen.getByRole('button', { name: /Trader Joes/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Complete Shopping Trip/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Finish trip/ }))
     fireEvent.click(screen.getByRole('button', { name: /That's a wrap/ }))
 
     const updated: GroceryItem[] = mockSetItems.mock.calls[0][0](history)
@@ -233,8 +266,8 @@ describe('ShoppingPhase Component', () => {
       render(<ShoppingPhase />)
       selectTraderJoes()
 
-      expect(screen.getByText('In Cart (2)')).toBeInTheDocument()
-      // Twice: the cart tile, and the confirmation dialog that is in the DOM
+      expect(screen.getByRole('button', { name: 'Milk', pressed: true })).toBeInTheDocument()
+      // Twice: the ticked row, and the confirmation dialog that is in the DOM
       // closed until the trip is completed.
       expect(screen.getAllByText('Milk')).toHaveLength(2)
       // It is in the cart, so it is no longer something the tray offers.
@@ -246,7 +279,7 @@ describe('ShoppingPhase Component', () => {
       render(<ShoppingPhase />)
       selectTraderJoes()
 
-      fireEvent.click(screen.getByRole('button', { name: /Complete Shopping Trip/ }))
+      fireEvent.click(screen.getByRole('button', { name: /Finish trip/ }))
 
       const optIn = screen.getByRole('checkbox', { name: /Milk/ })
       expect(optIn).not.toBeChecked()
@@ -262,7 +295,7 @@ describe('ShoppingPhase Component', () => {
       render(<ShoppingPhase />)
       selectTraderJoes()
 
-      fireEvent.click(screen.getByRole('button', { name: /Complete Shopping Trip/ }))
+      fireEvent.click(screen.getByRole('button', { name: /Finish trip/ }))
       fireEvent.click(screen.getByRole('checkbox', { name: /Milk/ }))
       fireEvent.click(screen.getByRole('button', { name: /That's a wrap/ }))
 
@@ -286,7 +319,7 @@ describe('ShoppingPhase Component', () => {
 
       // Bananas are in the cart, mapped nowhere -- so they show at every store
       // and completing the trip has nothing to confirm.
-      fireEvent.click(screen.getByRole('button', { name: /Complete Shopping Trip/ }))
+      fireEvent.click(screen.getByRole('button', { name: /Finish trip/ }))
 
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
       expect(screen.getByText(/checked off and filed away/)).toBeInTheDocument()

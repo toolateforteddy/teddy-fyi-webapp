@@ -30,7 +30,7 @@ export function LoginPage() {
             </div>
             
             <div className="space-y-1.5">
-              <h2 className="text-2xl font-black tracking-tight text-text-primary">
+              <h2 className="text-2xl font-bold text-text-primary">
                 Grocery
               </h2>
             </div>

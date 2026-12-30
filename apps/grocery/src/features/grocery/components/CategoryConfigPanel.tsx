@@ -153,13 +153,13 @@ export function CategoryConfigPanel({ onBack, showToast }: CategoryConfigPanelPr
         </button>
         <div>
           <h3 className="text-base font-bold text-text-primary">Categories</h3>
-          <p className="text-[11px] text-text-muted">Configure active product categories and styling preset icons</p>
+          <p className="text-xs text-text-muted">Configure active product categories and styling preset icons</p>
         </div>
       </div>
 
       {/* Add Category Form */}
       <div className="space-y-2">
-        <label className="text-[10px] uppercase tracking-wider font-bold text-text-muted px-1 block">
+        <label className="text-xs font-bold text-text-muted px-1 block">
           Add New Category
         </label>
         
@@ -183,7 +183,7 @@ export function CategoryConfigPanel({ onBack, showToast }: CategoryConfigPanelPr
 
           {/* Quick Emoji Presets */}
           <div className="space-y-1.5">
-            <label className="text-[9px] uppercase tracking-wider text-text-muted font-bold block px-0.5">Quick Icon Presets</label>
+            <label className="text-xs text-text-muted font-bold block px-0.5">Quick Icon Presets</label>
             <div className="flex flex-wrap gap-1.5">
               {EMOJI_PRESETS.map((emoji) => (
                 <button
@@ -212,7 +212,7 @@ export function CategoryConfigPanel({ onBack, showToast }: CategoryConfigPanelPr
 
       {/* Categories List */}
       <div className="space-y-2.5">
-        <label className="text-[10px] uppercase tracking-wider font-bold text-text-muted px-1 block">
+        <label className="text-xs font-bold text-text-muted px-1 block">
           Categories List ({activeCategories.length})
         </label>
         

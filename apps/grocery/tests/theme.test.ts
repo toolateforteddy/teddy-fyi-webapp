@@ -15,14 +15,17 @@ import { join } from 'node:path'
 import { THEME_COLORS, STATUS_BAR_STYLES } from '../src/features/theme/theme'
 
 const ROOT = join(import.meta.dirname, '..')
-// Comments stripped first: the prose in theme.css names tokens, and a sentence
+// Comments stripped first: the prose names tokens, and a sentence
 // mentioning --palette-text-primary otherwise reads as a declaration of it that
 // runs on until the next semicolon.
-const css = readFileSync(join(ROOT, '../../packages/shared/theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const stylesheet = (path: string) =>
+  readFileSync(join(ROOT, path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const css = stylesheet('src/palette.css')
+const sharedCss = stylesheet('../../packages/shared/theme.css')
 const html = readFileSync(join(ROOT, 'index.html'), 'utf8')
 
 /** The `--palette-*` declarations of one block, by name. */
-function paletteBlock(selector: string): Record<string, string> {
+function paletteBlock(selector: string, css: string): Record<string, string> {
   const start = css.indexOf(selector + ' {')
   expect(start, `${selector} block`).toBeGreaterThan(-1)
   const body = css.slice(start, css.indexOf('\n}', start))
@@ -33,12 +36,54 @@ function paletteBlock(selector: string): Record<string, string> {
   return out
 }
 
-const dark = paletteBlock(':root')
-const light = paletteBlock(":root[data-theme='light']")
+const dark = paletteBlock(':root', css)
+const light = paletteBlock(":root[data-theme='light']", css)
 
 describe('the palette', () => {
   it('declares every token in both schemes', () => {
     expect(Object.keys(light).sort()).toEqual(Object.keys(dark).sort())
+  })
+
+  it('redeclares every shared token, so none of the other apps\' colours show through', () => {
+    const shared = Object.keys(paletteBlock(':root', sharedCss))
+
+    expect(shared.filter((token) => !(token in dark))).toEqual([])
+  })
+
+  it('keeps text readable on every surface it is set on', () => {
+    // WCAG contrast. 4.5 is body text; `faint` is placeholders and ticked-off items.
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const contrast = (a: string, b: string) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+      return (hi + 0.05) / (lo + 0.05)
+    }
+    const surfaces = ['canvas', 'inset', 'surface-tile', 'surface-raised']
+    const pairs: [string, string, number][] = [
+      ...['text-primary', 'text-secondary', 'text-muted', 'text-subtle', 'danger', 'success', 'warning', 'pending'].flatMap(
+        (ink) => surfaces.map((surface): [string, string, number] => [ink, surface, 4.5])
+      ),
+      ...['canvas', 'surface-tile'].map((surface): [string, string, number] => ['text-faint', surface, 3.5]),
+      ['on-header', 'header', 4.5],
+      ['on-header-muted', 'header', 4.5],
+      ['on-primary', 'primary', 4.5],
+      ['on-success', 'success', 4.5],
+      ['on-danger', 'danger-solid', 4.5],
+    ]
+
+    const failing = [dark, light].flatMap((scheme) =>
+      pairs
+        .map(([ink, surface, min]) => ({ ink, surface, min, got: contrast(scheme[`--palette-${ink}`], scheme[`--palette-${surface}`]) }))
+        .filter(({ got, min }) => got < min)
+        .map(({ ink, surface, got }) => `${scheme === dark ? 'dark' : 'light'}: ${ink} on ${surface} ${got.toFixed(2)}`)
+    )
+
+    expect(failing).toEqual([])
   })
 
   it('is not one scheme with a few values changed', () => {
@@ -52,8 +97,8 @@ describe('the palette', () => {
   })
 
   it('agrees with the theme-color TypeScript uses', () => {
-    expect(THEME_COLORS.dark.toLowerCase()).toBe(dark['--palette-canvas'].toLowerCase())
-    expect(THEME_COLORS.light.toLowerCase()).toBe(light['--palette-canvas'].toLowerCase())
+    expect(THEME_COLORS.dark.toLowerCase()).toBe(dark['--palette-header'].toLowerCase())
+    expect(THEME_COLORS.light.toLowerCase()).toBe(light['--palette-header'].toLowerCase())
   })
 })
 

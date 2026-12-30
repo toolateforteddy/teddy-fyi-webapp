@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { 
   ShoppingBag, 
   Calendar, 
@@ -16,7 +16,8 @@ import { cn } from '@/utils/cn'
 import { getSyncedTimeString } from '@/utils/date'
 import { useAppLayout } from '@/hooks/useAppLayout'
 import { GroceryProvider, useGrocery, type SyncStatus } from '@/features/grocery/context/GroceryContext'
-import { AppNav, type NavItem } from './AppNav'
+import { BottomNav, NavRail, type NavItem } from './AppNav'
+import { ShellSlotsContext } from '../context/shellSlots'
 import { ShareListSheet } from './ShareListSheet'
 import { CheckOffLinkSheet } from '@/features/checkoff/components/CheckOffLinkSheet'
 import { ListMenu } from './ListMenu'
@@ -57,7 +58,6 @@ function describeSync(status: SyncStatus, pendingCount: number) {
       return {
         Icon: RefreshCw,
         tone: 'text-primary',
-        dotTone: '',
         spin: true,
         label: 'Syncing...',
         detail: null,
@@ -67,7 +67,6 @@ function describeSync(status: SyncStatus, pendingCount: number) {
       return {
         Icon: WifiOff,
         tone: 'text-warning',
-        dotTone: 'bg-warning',
         spin: false,
         label: 'Offline',
         detail:
@@ -80,7 +79,6 @@ function describeSync(status: SyncStatus, pendingCount: number) {
       return {
         Icon: UploadCloud,
         tone: 'text-pending',
-        dotTone: 'bg-pending',
         spin: false,
         label: `${changes} to send`,
         detail: 'Sending shortly. Tap to send them now.',
@@ -90,7 +88,6 @@ function describeSync(status: SyncStatus, pendingCount: number) {
       return {
         Icon: AlertCircle,
         tone: 'text-pending',
-        dotTone: 'bg-pending',
         spin: false,
         label: 'Stale state',
         detail: 'Nothing has come down from the server in a while.',
@@ -101,7 +98,6 @@ function describeSync(status: SyncStatus, pendingCount: number) {
       return {
         Icon: CheckCircle2,
         tone: 'text-success',
-        dotTone: '',
         spin: false,
         label: 'Synced',
         detail: null,
@@ -109,6 +105,8 @@ function describeSync(status: SyncStatus, pendingCount: number) {
       }
   }
 }
+
+const SETTINGS_NAV_ITEM: NavItem = { path: '/settings', label: 'Settings', icon: SettingsIcon }
 
 function DashboardContent() {
   const location = useLocation()
@@ -141,6 +139,14 @@ function DashboardContent() {
   } = useGrocery()
 
   const [showSyncTooltip, setShowSyncTooltip] = useState(false)
+  // Elements the current screen fills in; see ShellSlotsContext.
+  const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null)
+  const [countSlot, setCountSlot] = useState<HTMLElement | null>(null)
+  const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null)
+  const slots = useMemo(
+    () => ({ title: titleSlot, count: countSlot, action: actionSlot }),
+    [titleSlot, countSlot, actionSlot]
+  )
   const [isShareOpen, setIsShareOpen] = useState(false)
   const [isCheckOffOpen, setIsCheckOffOpen] = useState(false)
   const [isJoinOpen, setIsJoinOpen] = useState(false)
@@ -183,7 +189,7 @@ function DashboardContent() {
         <div className="h-dvh bg-canvas text-text-primary flex justify-center items-center font-sans antialiased">
           <div className="app-frame app-shell h-dvh bg-canvas flex flex-col items-center justify-center border-x border-line-faint shadow-[var(--shadow-frame)] space-y-4">
             <Loader2 className="w-8 h-8 text-primary animate-spin" />
-            <span className="text-xs text-text-muted font-medium tracking-wide animate-pulse">
+            <span className="text-xs text-text-muted font-medium animate-pulse">
               Opening the shared list...
             </span>
           </div>
@@ -203,7 +209,7 @@ function DashboardContent() {
       <div className="h-dvh bg-canvas text-text-primary flex justify-center items-center font-sans antialiased">
         <div className="app-frame app-shell h-dvh bg-canvas flex flex-col items-center justify-center border-x border-line-faint shadow-[var(--shadow-frame)] space-y-4">
           <Loader2 className="w-8 h-8 text-primary animate-spin" />
-          <span className="text-xs text-text-muted font-medium tracking-wide animate-pulse">
+          <span className="text-xs text-text-muted font-medium animate-pulse">
             Initializing your lists...
           </span>
         </div>
@@ -211,6 +217,10 @@ function DashboardContent() {
       </div>
     )
   }
+
+  const checkOffStores = stores
+    .filter(store => store.listId === activeList.id && !store.is_deleted)
+    .sort((a, b) => a.position - b.position)
 
   const navItems: NavItem[] = [
     {
@@ -228,16 +238,10 @@ function DashboardContent() {
       label: 'Shopping',
       icon: CheckSquare,
     },
-    {
-      path: '/settings',
-      label: 'Settings',
-      icon: SettingsIcon,
-    },
   ]
 
-  const checkOffStores = stores
-    .filter(store => store.listId === activeList.id && !store.is_deleted)
-    .sort((a, b) => a.position - b.position)
+  // Shopping is about one store, so its title is the store. Every other screen's is the list.
+  const isTitledByStore = currentPath === '/shopping' && checkOffStores.length > 0
 
   return (
     <div className="h-dvh overflow-hidden bg-canvas text-text-primary flex justify-center font-sans antialiased selection:bg-primary selection:text-on-primary">
@@ -254,7 +258,7 @@ function DashboardContent() {
 
         {/* Navigation rail (short/landscape viewports, and anything tablet-sized) */}
         {navPlacement === 'rail' && (
-          <AppNav items={navItems} currentPath={currentPath} placement="rail" labelled={railLabels} />
+          <NavRail items={[...navItems, SETTINGS_NAV_ITEM]} currentPath={currentPath} labelled={railLabels} />
         )}
 
         {/* Header + content column */}
@@ -264,19 +268,24 @@ function DashboardContent() {
             standalone mode (apple-mobile-web-app-status-bar-style). */}
         <header
           className={cn(
-            "app-chrome shrink-0 z-40 bg-canvas/80 backdrop-blur-md border-b border-line-faint flex items-center justify-between px-4 pt-[env(safe-area-inset-top)]",
-            compact ? "h-11" : "h-14"
+            "app-chrome bag-mouth relative shrink-0 z-40 bg-header text-on-header flex items-center justify-between gap-2 pl-5 pr-3 pt-[env(safe-area-inset-top)] box-content",
+            compact ? "h-12" : "h-16"
           )}
         >
-          {/* The list name is the title, and the menu of lists. */}
-          <ListMenu
-            onShare={() => setIsShareOpen(true)}
-            onCheckOffLink={() => setIsCheckOffOpen(true)}
-            onJoin={() => setIsJoinOpen(true)}
-          />
+          {/* The title is a menu either way: of lists, or of stores. */}
+          {isTitledByStore ? (
+            <div ref={setTitleSlot} className="min-w-0 flex-1" />
+          ) : (
+            <ListMenu
+              onShare={() => setIsShareOpen(true)}
+              onCheckOffLink={() => setIsCheckOffOpen(true)}
+              onJoin={() => setIsJoinOpen(true)}
+            />
+          )}
 
-          {/* Actions & Sync Feedback */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* The count, sync feedback, and Settings, which has no name in the bottom bar */}
+          <div className="flex items-center shrink-0 text-on-header-muted">
+            <div ref={setCountSlot} className="px-2 text-base font-semibold" />
             {/* Sync Status Button */}
             <div className="relative">
               <button
@@ -285,19 +294,18 @@ function DashboardContent() {
                 onMouseEnter={() => setShowSyncTooltip(true)}
                 onMouseLeave={() => setShowSyncTooltip(false)}
                 onClickCapture={() => setShowSyncTooltip(!showSyncTooltip)}
-                className="p-2 rounded-lg bg-surface-tile border border-line active:scale-95 hover:border-line-strong transition-all cursor-pointer relative"
+                className="w-10 h-11 grid place-items-center cursor-pointer relative"
                 aria-label={`Sync status: ${sync.label}`}
                 title={sync.label}
               >
                 <sync.Icon
                   className={cn(
-                    'w-4 h-4 transition-all duration-700',
-                    sync.tone,
+                    'w-5 h-5 transition-all duration-700',
                     sync.spin && 'animate-spin'
                   )}
                 />
                 {sync.showDot && (
-                  <span className={cn('absolute top-1 right-1 w-2 h-2 rounded-full', sync.dotTone)} />
+                  <span className="absolute top-2 right-1.5 w-2 h-2 rounded-full bg-on-header" />
                 )}
               </button>
 
@@ -312,16 +320,30 @@ function DashboardContent() {
                 </div>
               )}
             </div>
+            {navPlacement === 'bottom' && (
+              <Link
+                to={SETTINGS_NAV_ITEM.path}
+                aria-label={SETTINGS_NAV_ITEM.label}
+                aria-current={currentPath === SETTINGS_NAV_ITEM.path ? 'page' : undefined}
+                className={cn(
+                  'w-10 h-11 grid place-items-center',
+                  currentPath === SETTINGS_NAV_ITEM.path && 'text-on-header'
+                )}
+              >
+                <SettingsIcon className="w-5 h-5" />
+              </Link>
+            )}
           </div>
         </header>
 
         {/* Primary Page Outlet -- the one scroll container in the shell. */}
         <main
           className={cn(
-            'app-scroll app-content flex flex-col flex-1 min-h-0 py-4 scroll-smooth',
-            wide ? 'px-6' : 'px-4'
+            'app-scroll app-content flex flex-col flex-1 min-h-0 pt-4 pb-4 scroll-smooth',
+            wide ? 'px-6' : 'px-5'
           )}
         >
+          <ShellSlotsContext.Provider value={slots}>
           <ListSetupContext.Provider value={openListSetup}>
           <Outlet context={{ 
             activeListId: activeList.id, 
@@ -342,13 +364,14 @@ function DashboardContent() {
             setItemStoreInfos 
           }} />
           </ListSetupContext.Provider>
+          </ShellSlotsContext.Provider>
         </main>
 
         </div>{/* /header + content column */}
 
         {/* Bottom Navigation Bar (portrait / tall viewports) */}
         {navPlacement === 'bottom' && (
-          <AppNav items={navItems} currentPath={currentPath} placement="bottom" />
+          <BottomNav items={navItems} currentPath={currentPath} actionRef={setActionSlot} />
         )}
 
         {/* Inside the frame, like the FAB in NeedPhase and for the same reason: it

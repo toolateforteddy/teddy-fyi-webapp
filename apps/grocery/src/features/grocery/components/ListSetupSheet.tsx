@@ -140,7 +140,7 @@ export function ListSetupSheet({ isOpen, onClose, listId, listName }: ListSetupS
                 {storeNames.map(name => (
                   <li
                     key={name}
-                    className="flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full border border-line bg-surface-raised text-xs font-semibold text-text-primary"
+                    className="flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-md border border-line bg-surface-raised text-xs font-semibold text-text-primary"
                   >
                     <MapPin className="w-3.5 h-3.5 text-primary" />
                     {name}
@@ -185,7 +185,7 @@ export function ListSetupSheet({ isOpen, onClose, listId, listName }: ListSetupS
               {STARTER_CATEGORIES.map(c => (
                 <li
                   key={c.name}
-                  className="px-2.5 py-1 rounded-full border border-line-faint bg-surface-raised text-xs text-text-secondary"
+                  className="px-2.5 py-1 rounded-md border border-line-faint bg-surface-raised text-xs text-text-secondary"
                 >
                   <span aria-hidden="true">{c.icon}</span> {c.name}
                 </li>

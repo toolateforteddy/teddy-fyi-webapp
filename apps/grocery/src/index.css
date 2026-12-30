@@ -2,6 +2,31 @@
    true of an installed, phone-shaped app. */
 
 @import "../../../packages/shared/theme.css";
+@import "./palette.css";
+
+@theme inline {
+  --color-header: var(--palette-header);
+  --color-on-header: var(--palette-on-header);
+  --color-on-header-muted: var(--palette-on-header-muted);
+
+  /* Bag-print lettering. The narrow cut earns its place: two columns of whole
+     names on a phone, where a full-width face cut them off. */
+  --font-sans: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+
+  /* A condensed face reads a size smaller than Inter did, so the small end of the
+     scale moves up. */
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+
+  /* Paper has corners. */
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.375rem;
+}
 
 :root {
   /* One source of truth for the width of the centred "app frame". Everything
@@ -102,22 +127,23 @@ body {
   container-name: content;
 }
 
-/* Item tiles. 160px is what a phone has room for, and it is why names truncate:
-   the name and the quantity chip are fighting over one 160px row, so "Sourdough
-   Bread" renders as "Sourdou...". 220px is what the Android app uses at its
-   default density (GroceryDensity.kt, minTileWidth) and is where that stops.
+/* Item rows, in as many columns as fit and never fewer than two on a phone: 132px
+   still gives two at 320px wide. A long name wraps rather than being cut off.
 
-   Gated on the same media query as the wide shell rather than on the container,
-   so no phone -- in either orientation -- gets a different grid than it has
-   today. */
+   204px on a tablet is the Android app's 220px default (GroceryDensity.kt,
+   minTileWidth) less what the wider gutter took, so the list still gets two
+   columns beside the docked add form at 1024px. Gated on the same media query as the wide
+   shell rather than on the container, so a phone in either orientation keeps its
+   own grid. */
 .tile-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  column-gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
 }
 
 @media (min-width: 600px) and (min-height: 561px) {
   .tile-grid {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(204px, 1fr));
   }
 }
 
@@ -125,7 +151,7 @@ body {
    them, on a 600-700px tablet. One tile per row is worse than two slightly
    cramped ones, and this is the container's call rather than the viewport's:
    the same viewport has a wider column on Settings than on Need. */
-@container content (max-width: 439px) {
+@container content (max-width: 463px) {
   .tile-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
@@ -155,6 +181,20 @@ body {
    the pane itself is what has to stop growing. */
 .planning-panes > * {
   min-width: 0;
+}
+
+/* The torn mouth of the bag: the header's colour in points, hanging over whatever
+   scrolls beneath it. */
+.bag-mouth::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 9px;
+  margin-top: -1px;
+  background: var(--palette-header);
+  /* A mask rather than a gradient: gradients do not antialias a hard edge. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 9'%3E%3Cpath d='M0 0h18L9 9z'/%3E%3C/svg%3E") 50% 0 / 18px 9px repeat-x;
+  pointer-events: none;
 }
 
 /* Chrome -- bars, tabs, buttons -- should not be text you can accidentally
