@@ -1,30 +1,231 @@
-/* The personal site's stylesheet: shared branding, and almost nothing else.
-   The site is three static pages; it has no forms, no nav bar and no installed
-   -app chrome, so none of the grocery app's frame/rail machinery comes with it. */
-
-@import "../../../packages/shared/theme.css";
+/* The personal site's whole stylesheet. It deliberately does not import
+   packages/shared/theme.css: that is the look of the apps (black, lavender,
+   cards), and this is a page about a person. The colours here come from the
+   photo on the home page: spruce, fog and a red hat. */
 
 :root {
-  /* Only the width survives from the grocery app's frame variables, because
-     NotFoundPage still renders inside a centred column. The gutter and nav-height
-     properties existed for the bottom sheets and the nav bar, neither of which
-     exists here. */
-  --app-frame-width: 28rem;
+  --ground: #ffffff;
+  --ink: #1a2720;
+  --quiet: #56645c;
+  --rule: #d5ddd7;
+  --red: #b5432a;
+
+  color-scheme: light dark;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.125rem/1.55 'National Park', system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
 }
 
-@media (min-width: 640px) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --app-frame-width: 36rem;
+    --ground: #17231d;
+    --ink: #edf2ee;
+    --quiet: #a9b8af;
+    --rule: #34453b;
+    --red: #f08a6c;
   }
 }
 
-@media (min-width: 1024px) {
-  :root {
-    --app-frame-width: 44rem;
-  }
+* {
+  box-sizing: border-box;
 }
 
-.app-frame {
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 1.9rem + 2.6vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--red);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+/* Home: the photo fills one side of the window, the words the other. On a
+   phone the photo sits on top. */
+
+.home-photo {
+  display: block;
   width: 100%;
-  max-width: var(--app-frame-width);
+  height: min(100vw, 56vh);
+  object-fit: cover;
+  object-position: 60% 78%;
+}
+
+.home-words {
+  display: grid;
+  gap: 2rem;
+  padding: 2rem 1.375rem 3rem;
+}
+
+.intro {
+  display: grid;
+  gap: 1rem;
+  max-width: 34rem;
+}
+
+.projects {
+  display: grid;
+  gap: 0.875rem;
+  max-width: 34rem;
+}
+
+.projects a {
+  font-weight: 700;
+}
+
+.elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  font-weight: 700;
+}
+
+@media (min-width: 860px) {
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .home-photo {
+    position: sticky;
+    top: 0;
+    order: 1;
+    height: 100vh;
+    object-position: 62% 50%;
+  }
+
+  .home-words {
+    align-content: center;
+    justify-content: center;
+    gap: 2.5rem;
+    min-height: 100vh;
+    padding: 3rem clamp(2rem, 5vw, 5rem);
+  }
+}
+
+/* Articles, /cracked and the 404: one column of text. */
+
+.page {
+  display: grid;
+  gap: 2.5rem;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.375rem 4rem;
+}
+
+.page > * {
+  min-width: 0;
+}
+
+.page header,
+.page section {
+  display: grid;
+  gap: 1rem;
+}
+
+.page header {
+  gap: 1.5rem;
+}
+
+.home-link {
+  justify-self: start;
+}
+
+.entries > li {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.entries > li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.page dl {
+  display: grid;
+  gap: 1rem;
+}
+
+.page dt {
+  font-weight: 700;
+}
+
+.points {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.points li::marker {
+  color: var(--red);
+}
+
+.verdict {
+  color: var(--red);
+  font-size: clamp(4.5rem, 3rem + 9vw, 8rem);
+  font-weight: 700;
+  line-height: 0.9;
+}
+
+.address {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 860px) {
+  .page {
+    padding-top: 4rem;
+  }
 }
