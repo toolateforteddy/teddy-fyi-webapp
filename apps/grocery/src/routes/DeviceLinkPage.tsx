@@ -156,7 +156,7 @@ export function DeviceLinkPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back</span>
           </a>
-          <div className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-text-faint font-semibold">
+          <div className="flex items-center gap-1.5 font-mono text-xs text-text-faint font-semibold">
             <Terminal className="w-3 h-3" />
             <span>teddy.fyi</span>
           </div>
@@ -164,11 +164,11 @@ export function DeviceLinkPage() {
 
         <main className="flex-1 space-y-8">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-raised border border-line text-[10px] font-mono tracking-wider text-primary">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-surface-raised border border-line text-xs font-mono text-primary">
               <Tablet className="w-3.5 h-3.5" />
               <span>Tablet sign-in</span>
             </div>
-            <h1 className="text-2xl font-black tracking-tight text-text-primary">Link a tablet</h1>
+            <h1 className="text-2xl font-bold text-text-primary">Link a tablet</h1>
             <p className="text-xs text-text-muted leading-relaxed">
               Fire tablets have no Google sign-in of their own, so the grocery app cannot ask for an
               account on the tablet itself. This page does that half for it: sign in here, type the
@@ -184,7 +184,7 @@ export function DeviceLinkPage() {
                     key={step}
                     className="flex gap-3 items-start text-xs text-text-muted leading-relaxed"
                   >
-                    <span className="shrink-0 w-6 h-6 rounded-full bg-inset border border-line text-[10px] font-mono text-primary grid place-items-center">
+                    <span className="shrink-0 w-6 h-6 rounded-full bg-inset border border-line text-xs font-mono text-primary grid place-items-center">
                       {i + 1}
                     </span>
                     <span>{step}</span>
@@ -199,7 +199,7 @@ export function DeviceLinkPage() {
                     {signInError}. Reload the page to try again.
                   </p>
                 )}
-                <p className="text-[10px] text-text-subtle leading-relaxed text-center">
+                <p className="text-xs text-text-subtle leading-relaxed text-center">
                   Signing in here only tells us which account the tablet belongs to. The lists
                   themselves are untouched.
                 </p>
@@ -210,10 +210,10 @@ export function DeviceLinkPage() {
           {stage === 'code-entry' && (
             <section className="space-y-5">
               <div className="space-y-1">
-                <h2 className="text-lg font-extrabold text-text-primary tracking-tight">
+                <h2 className="text-lg font-bold text-text-primary">
                   Type the code on the tablet
                 </h2>
-                {email && <p className="text-[10px] font-mono text-text-subtle">Signed in as {email}</p>}
+                {email && <p className="text-xs font-mono text-text-subtle">Signed in as {email}</p>}
               </div>
 
               <form onSubmit={claim} className="space-y-4">
@@ -246,7 +246,7 @@ export function DeviceLinkPage() {
                   placeholder="H4KP-9TQR"
                   className={cn(
                     'w-full rounded-2xl bg-inset border px-5 py-4 font-mono text-2xl',
-                    'tracking-[0.25em] uppercase text-text-primary placeholder:text-text-faint',
+                    'tracking-[0.25em] text-text-primary placeholder:text-text-faint',
                     'outline-none focus:border-primary transition-colors disabled:opacity-50',
                     normalized.invalidChars.length > 0 || error
                       ? 'border-danger/60'
@@ -267,7 +267,7 @@ export function DeviceLinkPage() {
                   )}
                   {error && <p className="text-xs text-danger leading-relaxed">{error}</p>}
                   {!error && normalized.invalidChars.length === 0 && normalized.code.length > 0 && (
-                    <p className="text-[10px] font-mono text-text-subtle">
+                    <p className="text-xs font-mono text-text-subtle">
                       {formatDeviceCode(normalized.code)}
                       {!normalized.isComplete && ` · ${CODE_LENGTH - normalized.code.length} to go`}
                     </p>
@@ -277,7 +277,7 @@ export function DeviceLinkPage() {
                 <button
                   type="submit"
                   disabled={!canSubmit}
-                  className="inline-flex items-center justify-center gap-2 w-full px-6 py-3 rounded-xl bg-primary text-on-primary text-sm font-bold tracking-tight disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 active:scale-[0.98] transition"
+                  className="inline-flex items-center justify-center gap-2 w-full px-6 py-3 rounded-xl bg-primary text-on-primary text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 active:scale-[0.98] transition"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>{submitting ? 'Linking…' : 'Link this tablet'}</span>
@@ -288,11 +288,11 @@ export function DeviceLinkPage() {
 
           {stage === 'done' && (
             <section className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-raised border border-line text-[10px] font-mono tracking-wider text-success-strong">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-surface-raised border border-line text-xs font-mono text-success-strong">
                 <Check className="w-3.5 h-3.5" />
                 <span>Tablet linked</span>
               </div>
-              <h2 className="text-lg font-extrabold text-text-primary tracking-tight">
+              <h2 className="text-lg font-bold text-text-primary">
                 That is it — you can put this device down.
               </h2>
               <p className="text-xs text-text-muted leading-relaxed">
@@ -305,7 +305,7 @@ export function DeviceLinkPage() {
                 The lists sync from the tablet from now on, and signing out there ends it. Nothing
                 needs this page again unless you add another tablet.
               </p>
-              <div className="flex items-center gap-1.5 text-[10px] text-text-subtle font-medium bg-inset/40 border border-line-faint/60 px-3 py-1.5 rounded-full w-fit">
+              <div className="flex items-center gap-1.5 text-xs text-text-subtle font-medium bg-inset/40 border border-line-faint/60 px-3 py-1.5 rounded-md w-fit">
                 <ShieldCheck className="w-3.5 h-3.5 text-success" />
                 <span>Codes are single-use and expire in ten minutes</span>
               </div>
@@ -313,7 +313,7 @@ export function DeviceLinkPage() {
           )}
         </main>
 
-        <footer className="text-center text-[10px] text-text-faint font-mono pt-4">
+        <footer className="text-center text-xs text-text-faint font-mono pt-4">
           &copy; {new Date().getFullYear()} teddy.fyi. All rights reserved.
         </footer>
       </div>

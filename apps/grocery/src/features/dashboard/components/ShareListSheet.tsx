@@ -173,7 +173,7 @@ export function ShareListSheet({ isOpen, onClose, activeListId }: ShareListSheet
                 code below it is the fallback for somebody you cannot send a link to. */}
             <div className="w-full bg-inset border border-line rounded-xl px-3 py-3 flex items-center gap-2">
               <Link2 className="w-4 h-4 text-primary shrink-0" />
-              <span className="text-[11px] font-mono text-text-secondary break-all leading-relaxed">
+              <span className="text-xs font-mono text-text-secondary break-all leading-relaxed">
                 {inviteLink}
               </span>
             </div>
@@ -209,7 +209,7 @@ export function ShareListSheet({ isOpen, onClose, activeListId }: ShareListSheet
                 phone -- and because it is the same credential either way. */}
             <div className="pt-3 border-t border-line/60">
               <div className="flex items-center justify-center gap-2">
-                <span className="text-xl font-mono font-bold tracking-widest text-primary">
+                <span className="text-xl font-mono font-bold text-primary">
                   {inviteCode}
                 </span>
                 <button
@@ -226,14 +226,14 @@ export function ShareListSheet({ isOpen, onClose, activeListId }: ShareListSheet
               </div>
             </div>
 
-            {error && <p className="text-[11px] text-danger text-center">{error}</p>}
+            {error && <p className="text-xs text-danger text-center">{error}</p>}
 
             <div className="flex flex-col items-center">
               <button
                 onClick={() => {
                   if (window.confirm('Get a new link? The current one stops working.')) void generateCode()
                 }}
-                className="text-[11px] text-text-muted underline underline-offset-2 hover:text-text-primary transition-colors cursor-pointer"
+                className="text-xs text-text-muted underline underline-offset-2 hover:text-text-primary transition-colors cursor-pointer"
               >
                 Get a new link
               </button>

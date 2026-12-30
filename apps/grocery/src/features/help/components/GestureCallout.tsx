@@ -50,7 +50,7 @@ export function GestureCallout({ gesture, verb, what, then }: GestureCalloutProp
       <div className="min-w-0">
         <span
           className={cn(
-            'block text-[10px] font-bold uppercase tracking-[0.14em]',
+            'block text-xs font-bold',
             isDisabled ? 'text-text-muted' : 'text-primary'
           )}
         >

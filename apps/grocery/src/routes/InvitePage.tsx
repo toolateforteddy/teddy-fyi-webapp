@@ -147,7 +147,7 @@ export function InvitePage() {
           ) : (
             <>
               <div className="space-y-1.5">
-                <h1 className="text-2xl font-black tracking-tight">
+                <h1 className="text-2xl font-bold">
                   You&apos;ve been invited to teddy.fyi
                 </h1>
                 <p className="text-xs text-text-muted max-w-[300px]">
@@ -158,7 +158,7 @@ export function InvitePage() {
               </div>
 
               <div className="flex flex-col items-center gap-3">
-                <p className="text-[11px] text-text-muted max-w-[280px]">
+                <p className="text-xs text-text-muted max-w-[280px]">
                   Use the Google account this invite was sent to. It only works for that one
                   address.
                 </p>
@@ -175,7 +175,7 @@ export function InvitePage() {
 
           {error && <p className="text-xs text-danger max-w-[300px]">{error}</p>}
 
-          <div className="flex items-center gap-1.5 text-[10px] text-text-subtle font-medium bg-inset/40 border border-line-faint/60 px-3 py-1.5 rounded-full">
+          <div className="flex items-center gap-1.5 text-xs text-text-subtle font-medium bg-inset/40 border border-line-faint/60 px-3 py-1.5 rounded-md">
             <ShieldCheck className="w-3.5 h-3.5 text-success" />
             <span>Invites admit one address, and expire</span>
           </div>
@@ -197,7 +197,7 @@ function AlreadyIn({ onOpen }: { onOpen: () => void }) {
   return (
     <>
       <div className="space-y-1.5">
-        <h1 className="text-2xl font-black tracking-tight">You&apos;re already signed in</h1>
+        <h1 className="text-2xl font-bold">You&apos;re already signed in</h1>
         <p className="text-xs text-text-muted max-w-[300px]">
           This browser already has an account, so there is nothing for the invite to do. If it
           was meant for a different Google account, sign out in Settings and open the link
@@ -224,7 +224,7 @@ function AlreadyIn({ onOpen }: { onOpen: () => void }) {
 function BadLink() {
   return (
     <div className="space-y-1.5">
-      <h1 className="text-2xl font-black tracking-tight">This invite link is incomplete</h1>
+      <h1 className="text-2xl font-bold">This invite link is incomplete</h1>
       <p className="text-xs text-text-muted max-w-[300px]">
         The code at the end of it is missing or was cut short — long links do not always
         survive being sent. Ask whoever invited you to send it again.

@@ -15,7 +15,7 @@ export function AuthenticatedRoute({ children }: AuthenticatedRouteProps) {
       <div className="min-h-dvh bg-canvas text-text-primary flex flex-col justify-center items-center font-sans antialiased">
         <div className="app-frame min-h-dvh bg-canvas flex flex-col items-center justify-center border-x border-line-faint shadow-[var(--shadow-frame)] space-y-4">
           <Loader2 className="w-8 h-8 text-primary animate-spin" />
-          <span className="text-xs text-text-muted font-medium tracking-wide">
+          <span className="text-xs text-text-muted font-medium">
             Restoring session...
           </span>
         </div>

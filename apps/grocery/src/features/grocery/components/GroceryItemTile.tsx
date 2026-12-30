@@ -43,39 +43,35 @@ export const GroceryItemTile = memo(function GroceryItemTile({
   return (
     <div
       className={cn(
-        "relative rounded-lg bg-surface-tile border transition-all duration-200 overflow-hidden select-none",
-        isExpanded ? "col-span-2 h-[148px] border-line-strong bg-surface-raised/40" : "border-line-faint h-12",
-        isPending && !isExpanded && "border-dashed border-primary/20"
+        "relative min-w-0 overflow-hidden select-none",
+        isExpanded ? "col-span-2 rounded-lg border border-line-strong bg-surface-tile" : "border-b border-line"
       )}
     >
       {!isExpanded ? (
         /* CSS Scroll-Snap Horizontal Container for Swipe-to-Delete */
         <div className="w-full h-full flex overflow-x-auto snap-x snap-mandatory scrollbar-none overscroll-x-contain">
-          {/* Main Item Tile */}
-          <div
+          {/* Main Item Row */}
+          <button
+            type="button"
+            aria-expanded={false}
             onClick={() => onToggleExpand(item.id)}
-            className="w-full shrink-0 h-full px-3 flex items-center justify-between cursor-pointer active:bg-surface-hover/40 transition-all snap-start"
+            className="w-full shrink-0 min-h-11 py-1.5 flex items-center gap-2 text-left cursor-pointer active:bg-surface-hover snap-start"
           >
-            <div className="flex items-center gap-2 overflow-hidden mr-2">
-              <span className="text-sm font-semibold truncate text-text-primary">{item.name}</span>
-              {isPending && (
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-text-muted bg-inset px-2 py-0.5 rounded-md border border-line">
-                {item.quantity}
-              </span>
-            </div>
-          </div>
+            <span className="flex-1 min-w-0 text-lg leading-tight font-medium break-words line-clamp-2 text-text-primary">
+              {item.name}
+            </span>
+            {isPending && (
+              <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-pending animate-pulse" />
+            )}
+            {item.quantity !== '1' && (
+              <span className="shrink-0 text-lg font-semibold text-text-muted">{item.quantity}</span>
+            )}
+          </button>
 
           {/* Delete Action Button */}
           <button
-            onClick={(e) => {
-              e.stopPropagation()
-              onDeleteItem(item.id)
-            }}
-            className="w-16 shrink-0 h-full bg-danger-solid flex items-center justify-center text-text-primary cursor-pointer snap-end active:bg-danger-solid-hover transition-colors"
+            onClick={() => onDeleteItem(item.id)}
+            className="w-16 shrink-0 bg-danger-solid flex items-center justify-center text-on-danger cursor-pointer snap-end active:bg-danger-solid-hover transition-colors"
             aria-label="Delete item"
           >
             <Trash2 className="w-5 h-5" />
@@ -83,10 +79,10 @@ export const GroceryItemTile = memo(function GroceryItemTile({
         </div>
       ) : (
         /* Expanded Drawer Controls */
-        <div className="absolute inset-0 bg-surface-raised border-t border-line flex flex-col justify-between p-3 animate-in fade-in duration-100">
+        <div className="flex flex-col gap-2 p-3 animate-in fade-in duration-100">
           {/* Row 1: Item Name / Action buttons */}
           <div className="flex items-center justify-between w-full">
-            <span className="text-sm font-semibold text-text-primary truncate max-w-[70%]">
+            <span className="text-lg font-semibold text-text-primary truncate max-w-[70%]">
               {item.name}
             </span>
             <div className="flex items-center gap-2">
@@ -155,7 +151,7 @@ export const GroceryItemTile = memo(function GroceryItemTile({
           <div className="flex items-center gap-1.5 pt-2 border-t border-line/60 overflow-x-auto scrollbar-none">
             <div role="group" aria-label="Stores" className="flex gap-1.5 overflow-x-auto pb-0.5">
               {activeStores.length === 0 ? (
-                <span className="text-[10px] text-text-subtle italic">No stores configured</span>
+                <span className="text-xs text-text-subtle italic">No stores configured</span>
               ) : (
                 activeStores.map(store => {
                   const isSelected = itemStoreInfos.some(
@@ -166,7 +162,7 @@ export const GroceryItemTile = memo(function GroceryItemTile({
                       key={store.id}
                       onClick={() => onToggleStore(item.id, store.id)}
                       className={cn(
-                        "px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-all cursor-pointer whitespace-nowrap",
+                        "px-2.5 py-1 rounded-md text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap",
                         isSelected
                           ? "bg-primary/20 text-primary border-primary/40 hover:bg-primary/30"
                           : "bg-inset text-text-muted border-line hover:border-line-strong hover:text-text-primary"

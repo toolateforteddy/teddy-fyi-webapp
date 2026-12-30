@@ -34,7 +34,7 @@ export const HELP_TABS: { name: string; blurb: string }[] = [
   { name: 'Need', blurb: 'The list itself. Add items, adjust them, remove them.' },
   { name: 'Planning', blurb: "Re-add things you've bought before, one tap each." },
   { name: 'Shopping', blurb: "Pick the store you're standing in, then check items off." },
-  { name: 'Settings', blurb: 'Your account, stores, categories, and deleting your data.' },
+  { name: 'Settings', blurb: 'The gear at the top. Your account, stores, categories, and deleting your data.' },
 ]
 
 export const HELP_SECTIONS: HelpSection[] = [
@@ -49,16 +49,16 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         kind: 'gesture',
         gesture: 'tap',
-        verb: 'Tap an item tile',
+        verb: 'Tap an item',
         what: "Opens the item's edit drawer",
-        then: 'Category, quantity and store availability all live in there. The tile gives no hint that it opens, which is why this is the one people miss.',
+        then: 'Category, quantity and store availability all live in there. The row gives no hint that it opens, which is why this is the one people miss.',
       },
       {
         kind: 'gesture',
         gesture: 'swipe',
-        verb: 'Swipe an item tile left',
+        verb: 'Swipe an item left',
         what: 'Slides a red Delete button out from the right edge',
-        then: 'Then tap the red button. The tile slides back if you let go early. Need list only, and only while the tile is closed.',
+        then: 'Then tap the red button. The row slides back if you let go early. Need list only, and only while the item is closed.',
       },
       {
         kind: 'gesture',
@@ -84,8 +84,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         kind: 'gesture',
         gesture: 'tap',
         verb: 'Tap the + button',
-        what: 'Bottom-right of the Need tab, opens the add sheet',
-        then: "The button hides itself while an item's drawer is open, so close the drawer if you can't find it.",
+        what: 'At the end of the bottom bar on the Need tab, opens the add sheet',
+        then: 'On a wide screen there is no button: the form is always open beside the list.',
       },
       {
         kind: 'rows',
@@ -107,7 +107,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         kind: 'note',
-        body: 'Items group under their category heading, sorted alphabetically inside each group. Uncategorized sits at the bottom.',
+        body: 'Items group under their category heading, sorted alphabetically inside each group. Tap a heading to fold its group away. Uncategorized sits at the bottom.',
       },
     ],
   },
@@ -117,7 +117,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     blocks: [
       {
         kind: 'text',
-        body: 'Tap the tile. It widens and reveals a drawer with everything you can change. Tap the check to close it again.',
+        body: 'Tap the item. It widens and reveals a drawer with everything you can change. Tap the check to close it again.',
       },
       {
         kind: 'rows',
@@ -154,9 +154,9 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         kind: 'gesture',
         gesture: 'swipe',
-        verb: 'Swipe the tile left, then tap Delete',
-        what: 'A red button slides out from under the tile',
-        then: 'Or open the tile and tap the trash icon in the drawer. Same result, no swipe needed.',
+        verb: 'Swipe the item left, then tap Delete',
+        what: 'A red button slides out from under the row',
+        then: 'Or open the item and tap the trash icon in the drawer. Same result, no swipe needed.',
       },
       {
         kind: 'rows',
@@ -230,25 +230,25 @@ export const HELP_SECTIONS: HelpSection[] = [
         rows: [
           {
             term: '1. Pick a store',
-            detail: 'Until you do, the tab shows only the store chips. Your choice is remembered between launches.',
+            detail: 'Your choice is remembered between launches. To move to another store, tap the store\u2019s name at the top.',
           },
           {
             term: '2. Tap items',
-            detail: 'Each tap moves an item into In Cart at the bottom. Tap it there to put it back.',
+            detail: 'Each tap ticks an item off where it is. Tap it again to put it back.',
           },
-          { term: '3. Finish', detail: 'A green Complete Shopping Trip button appears once anything is in the cart.' },
+          { term: '3. Finish', detail: 'A Finish trip button appears in the bottom bar once anything is ticked.' },
         ],
       },
       {
         kind: 'gesture',
         gesture: 'tap',
-        verb: 'Tap Complete Shopping Trip',
+        verb: 'Tap Finish trip',
         what: 'Asks before doing anything',
         then: 'That\u2019s a wrap files every checked item away and counts it as bought, which is what feeds the recommendation tray. Unchecked items stay exactly where they are.',
       },
       {
         kind: 'note',
-        body: 'The progress bar counts against everything visible at this store, so it reads differently at different stores.',
+        body: 'The number at the top is how many items are left to get at this store, so it reads differently at different stores.',
       },
     ],
   },
@@ -300,19 +300,19 @@ export const HELP_SECTIONS: HelpSection[] = [
     blocks: [
       {
         kind: 'text',
-        body: 'The circular arrow in the top bar is both the status light and the sync button. Tap it any time to push and pull immediately.',
+        body: 'The round icon in the top bar is both the status light and the sync button. Tap it any time to push and pull immediately.',
       },
       {
         kind: 'rows',
         rows: [
-          { term: 'Green', detail: 'Up to date. Tap it for the time of the last sync.' },
+          { term: 'A tick', detail: 'Up to date. Tap it for the time of the last sync.' },
           { term: 'Spinning', detail: 'Syncing right now.' },
-          { term: 'Yellow', detail: 'Nothing has synced in over 24 hours. Tap it, and check your signal.' },
+          { term: 'A mark with a dot', detail: 'Nothing has synced in over 24 hours. Tap it, and check your signal.' },
         ],
       },
       {
         kind: 'text',
-        body: "A small pulsing dot beside an item's name, and a dashed border on its tile, mean that item has a change that has not reached the server yet.",
+        body: "A small pulsing dot beside an item's name means that item has a change that has not reached the server yet.",
       },
       {
         kind: 'rows',

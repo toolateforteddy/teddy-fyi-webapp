@@ -1,14 +1,17 @@
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useGrocery } from '@/features/grocery/context/GroceryContext'
-import { ChevronDown, Plus, ShoppingBag } from 'lucide-react'
+import { Plus, ShoppingBag } from 'lucide-react'
 import type { GroceryItem, GroceryItemStoreInfo } from '@/types/grocery'
 import { cn } from '@/utils/cn'
 import { generateUuid } from '@/utils/uuid'
 import { DEFAULT_CATEGORIES, getCategoryColor, DEFAULT_STORES } from '../config/constants'
+import { AisleHeading } from './AisleHeading'
 import { GroceryItemTile } from './GroceryItemTile'
+import { HeaderCount } from './HeaderCount'
 import { AddNeededItemSheet, AddNeededItemPane } from './AddNeededItemSheet'
 import { useAppLayout } from '@/hooks/useAppLayout'
+import { inSlot, useShellSlots } from '@/features/dashboard/context/shellSlots'
 import { peekSharedItem, clearSharedItem } from '../utils/sharedItem'
 import { addOrReuseItem } from '../utils/addItem'
 
@@ -27,6 +30,7 @@ export function NeedPhase() {
   } = useGrocery()
 
   const { dockAddPane } = useAppLayout()
+  const { action: actionSlot } = useShellSlots()
 
   // Aisles start open and fold for as long as this screen is up, as on Android.
   const [collapsedCategoryIds, setCollapsedCategoryIds] = useState<ReadonlySet<string>>(() => new Set())
@@ -273,39 +277,19 @@ export function NeedPhase() {
           <h3 className="text-lg font-semibold text-text-secondary mb-1">Your list is empty</h3>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {itemsByCategory.map(({ category, items: categoryItems }) => (
-            <div key={category.id} className="space-y-2">
-              {/* Category header: a full-width tinted sign, deliberately unlike the
-                  bordered tiles under it, that folds its aisle away on a tap. Same
-                  shape as Android's AisleHeader. */}
-              <h4>
-                <button
-                  type="button"
-                  onClick={() => toggleCategory(category.id)}
-                  aria-expanded={!collapsedCategoryIds.has(category.id)}
-                  className="w-full flex items-center gap-2 h-9 pr-3 rounded-md overflow-hidden text-left cursor-pointer"
-                  style={{ backgroundColor: `color-mix(in srgb, ${category.color} 22%, transparent)` }}
-                >
-                  <span className="self-stretch w-1 shrink-0" style={{ backgroundColor: category.color }} />
-                  {category.icon && <span className="text-sm">{category.icon}</span>}
-                  <span className="flex-1 min-w-0 truncate text-sm font-bold tracking-wider text-text-primary uppercase">
-                    {category.name}
-                  </span>
-                  <span aria-hidden="true" className="text-xs font-medium text-text-primary">{categoryItems.length}</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={cn(
-                      'w-4 h-4 text-text-primary transition-transform',
-                      collapsedCategoryIds.has(category.id) && '-rotate-90'
-                    )}
-                  />
-                </button>
-              </h4>
+            <section key={category.id}>
+              <AisleHeading
+                name={category.name}
+                count={categoryItems.length}
+                isOpen={!collapsedCategoryIds.has(category.id)}
+                onToggle={() => toggleCategory(category.id)}
+              />
 
               {/* Fluid Responsive Grid */}
               {!collapsedCategoryIds.has(category.id) && (
-              <div className="tile-grid gap-2">
+              <div className="tile-grid">
                 {categoryItems.map((item) => {
                   const isExpanded = expandedItemId === item.id
                   const isPending = item.sync_state !== 'SYNCED'
@@ -329,7 +313,7 @@ export function NeedPhase() {
                 })}
               </div>
               )}
-            </div>
+            </section>
           ))}
         </div>
       )}
@@ -341,9 +325,10 @@ export function NeedPhase() {
       className={cn(
         'relative flex-1 flex min-h-0',
         // The docked pane is a sibling of the list, not an overlay on it.
-        dockAddPane ? 'flex-row gap-4' : 'flex-col space-y-4 pb-20'
+        dockAddPane ? 'flex-row gap-6' : actionSlot ? 'flex-col' : 'flex-col pb-20'
       )}
     >
+      <HeaderCount count={activeItems.length} label="on the list" />
       {list}
 
       {dockAddPane && (
@@ -354,24 +339,34 @@ export function NeedPhase() {
         />
       )}
 
-      {/* Floating Action Button (FAB). Absent while the form is docked -- there is
-          nothing left for it to open. */}
-      {!dockAddPane && (
-      <button
-        onClick={() => setIsAddOpen(true)}
-        className={cn(
-          // Anchored to the app frame rather than the viewport: --app-frame-gutter
-          // is the distance from the viewport edge to the frame edge, and
-          // --app-nav-height is 0 when the nav has moved to a side rail. Both are
-          // inherited from .app-frame, which works even though this is fixed.
-          "fixed z-30 right-[calc(var(--app-frame-gutter)+1rem)] bottom-[calc(var(--app-nav-height)+env(safe-area-inset-bottom)+1rem)]",
-          "w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer duration-200",
-          expandedItemId !== null ? "opacity-0 scale-75 pointer-events-none" : "opacity-100 scale-100"
-        )}
-        aria-label="Add grocery item"
-      >
-        <Plus className="w-6 h-6 stroke-[2.5]" />
-      </button>
+      {/* The add button: at the end of the bottom bar, where it covers nothing, or
+          floating over the list beside a rail. Absent while the form is docked --
+          there is nothing left for it to open. */}
+      {!dockAddPane && inSlot(
+        actionSlot,
+        <button
+          type="button"
+          onClick={() => setIsAddOpen(true)}
+          className="w-14 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+          aria-label="Add grocery item"
+        >
+          <Plus className="w-6 h-6 stroke-[2.5]" />
+        </button>,
+        <button
+          type="button"
+          onClick={() => setIsAddOpen(true)}
+          className={cn(
+            // Anchored to the app frame rather than the viewport: --app-frame-gutter
+            // is the distance from the viewport edge to the frame edge, and it is
+            // inherited from .app-frame, which works even though this is fixed.
+            'fixed z-30 right-[calc(var(--app-frame-gutter)+1rem)] bottom-[calc(env(safe-area-inset-bottom)+1rem)]',
+            'w-14 h-14 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-lg active:scale-95 transition-all cursor-pointer duration-200',
+            expandedItemId !== null ? 'opacity-0 scale-75 pointer-events-none' : 'opacity-100 scale-100'
+          )}
+          aria-label="Add grocery item"
+        >
+          <Plus className="w-6 h-6 stroke-[2.5]" />
+        </button>
       )}
 
       {/* Slide-Up Bottom Sheet Modal */}

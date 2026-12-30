@@ -1,0 +1,111 @@
+/* The grocery app's palette: a brown paper bag, taken from the app's own icon.
+
+   packages/shared/theme.css declares every token too, and still colours the other
+   apps. This file is imported after it and redeclares all of them, so the grocery
+   app has a look of its own without a second colour vocabulary. The rules are the
+   shared file's: dark on the bare :root, light under data-theme, every token in
+   both. tests/theme.test.ts holds this file to that and to the text contrast.
+
+   `header` is the one token of its own: the mouth of the bag, the darkest brown in
+   each scheme, with the text that sits on it. */
+
+:root {
+  --palette-header: #140C06;
+  --palette-on-header: #F0D3A9;
+  --palette-on-header-muted: #BE9E76;
+
+  --palette-canvas: #2C1C11;
+  --palette-inset: #1F130B;
+  --palette-surface-tile: #392617;
+  --palette-surface-raised: #443020;
+  --palette-surface-hover: #4E3826;
+  --palette-surface-hover-strong: #644830;
+
+  --palette-line-faint: #4C3522;
+  --palette-line: #5F442C;
+  --palette-line-strong: #8F6D4B;
+
+  --palette-text-primary: #F0D3A9;
+  --palette-text-secondary: #E0C296;
+  --palette-text-muted: #C9AA82;
+  --palette-text-subtle: #C2A27A;
+  --palette-text-faint: #A78862;
+
+  --palette-primary: #F0D3A9;
+  --palette-primary-hover: #FFE7C6;
+  --palette-on-primary: #2C1C11;
+  --palette-secondary: #DDBE93;
+  --palette-tertiary: #F2A56B;
+
+  --palette-success: #63C987;
+  --palette-success-strong: #82DCA0;
+  --palette-success-hover: #7AD69B;
+  --palette-on-success: #0E2416;
+  --palette-danger: #FF9F8A;
+  --palette-danger-solid: #B5361F;
+  --palette-danger-solid-hover: #962A17;
+  --palette-on-danger: #FFFFFF;
+  --palette-warning: #F5A742;
+  --palette-pending: #F2CB45;
+
+  --palette-scrim: #000000;
+
+  /* Paper casts a shadow, it does not glow. */
+  --shadow-frame: 0 0 40px 0 rgba(0, 0, 0, 0.35);
+  --shadow-halo: 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-primary-glow: 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-success-glow: 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-rail: 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-bar: 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-dialog: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme='light'] {
+  --palette-header: #4A2B14;
+  --palette-on-header: #F6DFBD;
+  --palette-on-header-muted: #DDB987;
+
+  --palette-canvas: #DDB987;
+  --palette-inset: #EBD0A8;
+  --palette-surface-tile: #E6C798;
+  --palette-surface-raised: #D8B27E;
+  --palette-surface-hover: #D0A871;
+  --palette-surface-hover-strong: #BE9359;
+
+  --palette-line-faint: #C39B66;
+  --palette-line: #B08754;
+  --palette-line-strong: #7E5932;
+
+  --palette-text-primary: #2B180B;
+  --palette-text-secondary: #3D2513;
+  --palette-text-muted: #523319;
+  --palette-text-subtle: #583819;
+  --palette-text-faint: #6B4826;
+
+  --palette-primary: #2B180B;
+  --palette-primary-hover: #4A2B14;
+  --palette-on-primary: #F6DFBD;
+  --palette-secondary: #5B3A1E;
+  --palette-tertiary: #8A3E10;
+
+  --palette-success: #0F5129;
+  --palette-success-strong: #0B4020;
+  --palette-success-hover: #0A3A1D;
+  --palette-on-success: #F6EBD8;
+  --palette-danger: #881C10;
+  --palette-danger-solid: #A32617;
+  --palette-danger-solid-hover: #7F1B0F;
+  --palette-on-danger: #FFFFFF;
+  --palette-warning: #713600;
+  --palette-pending: #574100;
+
+  --palette-scrim: #000000;
+
+  --shadow-frame: 0 0 40px 0 rgba(43, 24, 11, 0.18);
+  --shadow-halo: 0 0 0 rgba(43, 24, 11, 0);
+  --shadow-primary-glow: 0 0 0 rgba(43, 24, 11, 0);
+  --shadow-success-glow: 0 0 0 rgba(43, 24, 11, 0);
+  --shadow-rail: 0 0 0 rgba(43, 24, 11, 0);
+  --shadow-bar: 0 0 0 rgba(43, 24, 11, 0);
+  --shadow-dialog: 0 10px 30px rgba(43, 24, 11, 0.35);
+}

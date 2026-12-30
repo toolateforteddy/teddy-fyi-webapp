@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/utils/cn'
-import type { NavPlacement } from '@/hooks/useAppLayout'
+import type { Ref } from 'react'
 
 export interface NavItem {
   path: string
@@ -12,45 +12,59 @@ export interface NavItem {
 interface AppNavProps {
   items: NavItem[]
   currentPath: string
-  /**
-   * 'bottom' is the thumb-reachable bar for portrait. 'rail' is the vertical
-   * strip used when the viewport is too short for a bar to be worth 68px of
-   * height -- a phone in landscape -- and on anything tablet-sized or larger.
-   */
-  placement: NavPlacement
-  /**
-   * Whether the rail is wide enough to set its labels beside the icons rather
-   * than under them. False on the landscape phone the rail started out for,
-   * where the scarce dimension is width; true on a tablet, which is where the
-   * Android app's rail also stops being a strip of icons.
-   */
-  labelled?: boolean
 }
 
-export function AppNav({ items, currentPath, placement, labelled = false }: AppNavProps) {
-  const isRail = placement === 'rail'
-  const isWideRail = isRail && labelled
+/**
+ * The thumb-reachable bar for portrait: the names of the three screens, and at the end the
+ * one thing the current screen does, which that screen fills in through `actionRef`.
+ */
+export function BottomNav({ items, currentPath, actionRef }: AppNavProps & { actionRef: Ref<HTMLDivElement> }) {
+  return (
+    <nav
+      aria-label="Primary"
+      className="app-chrome shrink-0 z-40 bg-canvas border-t border-line min-h-[68px] pl-5 pr-4 pb-[env(safe-area-inset-bottom)] flex items-center justify-between gap-3"
+    >
+      <div className="flex gap-5 min-w-0">
+        {items.map(item => {
+          const isActive = currentPath === item.path
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              aria-current={isActive ? 'page' : undefined}
+              className={cn(
+                'h-12 flex items-center text-base font-semibold underline-offset-[7px] decoration-[3px]',
+                isActive ? 'text-text-primary underline' : 'text-text-muted no-underline'
+              )}
+            >
+              {item.label}
+            </Link>
+          )
+        })}
+      </div>
+      <div ref={actionRef} className="shrink-0" />
+    </nav>
+  )
+}
 
+/**
+ * The vertical strip used when the viewport is too short for a bar to be worth 68px of
+ * height -- a phone in landscape -- and on anything tablet-sized or larger. `labelled`
+ * sets the names beside the icons rather than under them: false on the landscape phone,
+ * where the scarce dimension is width, and true on a tablet.
+ */
+export function NavRail({ items, currentPath, labelled }: AppNavProps & { labelled: boolean }) {
   return (
     <nav
       aria-label="Primary"
       className={cn(
-        'app-chrome shrink-0 bg-canvas/90 backdrop-blur-lg flex z-40',
-        isRail
-          ? // The rail owns the left safe-area inset, since in landscape that is
-            // where the notch sits.
-            'flex-col gap-1 border-r border-line-faint pl-[env(safe-area-inset-left)] py-2 shadow-[var(--shadow-rail)]'
-          : 'items-center justify-around px-2 min-h-[68px] border-t border-line-faint pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-bar)]',
-        isRail &&
-          (isWideRail
-            ? // 11rem is the width of a destination name, which is the point of
-              // the wide rail: "Planning" reads as a place to go rather than as a
-              // caption under a glyph.
-              'w-44 items-stretch px-2 pt-3'
-            : 'w-[4.5rem] items-center justify-center')
+        // The rail owns the left safe-area inset, since in landscape that is where the
+        // notch sits.
+        'app-chrome shrink-0 z-40 bg-canvas border-r border-line flex flex-col gap-1 pl-[env(safe-area-inset-left)] py-2',
+        labelled ? 'w-44 items-stretch px-2 pt-3' : 'w-[4.5rem] items-center justify-center'
       )}
     >
-      {items.map((item) => {
+      {items.map(item => {
         const Icon = item.icon
         const isActive = currentPath === item.path
 
@@ -60,38 +74,13 @@ export function AppNav({ items, currentPath, placement, labelled = false }: AppN
             to={item.path}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'flex rounded-xl transition-all cursor-pointer group active:scale-95',
-              // 44px is the smallest comfortably tappable target; every variant
-              // keeps it, and the wide rail spends the extra width on the label
-              // rather than on a taller row.
-              isWideRail
-                ? 'flex-row items-center gap-3 h-12 px-2.5'
-                : 'flex-col items-center justify-center',
-              !isWideRail && (isRail ? 'w-14 h-11' : 'w-16 h-12'),
-              isWideRail && isActive && 'bg-primary/10'
+              'flex items-center rounded-lg no-underline cursor-pointer',
+              labelled ? 'gap-3 h-12 px-3 text-base' : 'flex-col justify-center w-16 h-12 text-xs',
+              isActive ? 'bg-primary text-on-primary font-semibold' : 'text-text-muted font-medium hover:bg-surface-hover'
             )}
           >
-            <div
-              className={cn(
-                'p-1.5 rounded-full transition-all group-hover:bg-surface-raised',
-                isActive
-                  ? isWideRail
-                    ? 'text-primary'
-                    : 'bg-primary/10 text-primary scale-110'
-                  : 'text-text-muted'
-              )}
-            >
-              <Icon className="w-5 h-5 transition-transform" />
-            </div>
-            <span
-              className={cn(
-                'font-medium tracking-wide transition-colors',
-                isWideRail ? 'text-sm' : 'text-[10px] mt-1',
-                isActive ? 'text-primary font-semibold' : 'text-text-muted group-hover:text-text-secondary'
-              )}
-            >
-              {item.label}
-            </span>
+            <Icon className="w-5 h-5 shrink-0" />
+            {item.label}
           </Link>
         )
       })}

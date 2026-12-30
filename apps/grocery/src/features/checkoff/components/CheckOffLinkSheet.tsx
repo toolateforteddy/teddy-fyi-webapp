@@ -258,7 +258,7 @@ function Choices<T extends string | number | null>({
           aria-checked={option.value === selected}
           onClick={() => onSelect(option.value)}
           className={cn(
-            'px-3.5 py-2 rounded-full border text-xs font-semibold cursor-pointer',
+            'px-3.5 py-2 rounded-md border text-xs font-semibold cursor-pointer',
             option.value === selected
               ? 'bg-primary text-on-primary border-primary'
               : 'bg-surface-tile border-line text-text-muted hover:text-text-primary'

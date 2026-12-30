@@ -29,7 +29,7 @@ export function HelpPage() {
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <span className="text-sm font-bold tracking-wider text-text-primary">How this works</span>
+          <span className="text-sm font-bold text-text-primary">How this works</span>
         </header>
 
         <main className="app-scroll flex-1 px-4 py-5 pb-16 space-y-8">
@@ -43,7 +43,7 @@ export function HelpPage() {
                   className="bg-surface-tile border border-line-faint rounded-xl px-3 py-2.5"
                 >
                   <span className="block text-sm font-bold text-text-primary">{tab.name}</span>
-                  <span className="block text-[11px] text-text-muted leading-snug mt-0.5">
+                  <span className="block text-xs text-text-muted leading-snug mt-0.5">
                     {tab.blurb}
                   </span>
                 </div>
@@ -53,14 +53,14 @@ export function HelpPage() {
 
           {HELP_SECTIONS.map(section => (
             <section key={section.id} id={section.id} className="space-y-3">
-              <h2 className="text-lg font-bold text-text-primary tracking-tight">{section.title}</h2>
+              <h2 className="text-lg font-bold text-text-primary">{section.title}</h2>
               {section.blocks.map((block, index) => (
                 <HelpBlockView key={index} block={block} />
               ))}
             </section>
           ))}
 
-          <p className="text-[11px] text-text-faint pt-2 border-t border-line-faint">
+          <p className="text-xs text-text-faint pt-2 border-t border-line-faint">
             Everything here describes what this app does today. The Android app has its own
             gestures and its own help screen.
           </p>

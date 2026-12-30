@@ -35,16 +35,16 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
-function requestedInterWeights(): number[] {
+function requestedBodyWeights(): number[] {
   const href = indexHtml.match(/href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/)?.[1]
   expect(href, 'index.html requests no Google font').toBeDefined()
-  const inter = href!.match(/family=Inter:wght@([\d;]+)/)?.[1]
-  expect(inter, 'the font request does not name Inter weights').toBeDefined()
-  return inter!.split(';').map(Number)
+  const weights = href!.match(/family=Barlow\+Semi\+Condensed:wght@([\d;]+)/)?.[1]
+  expect(weights, 'the font request does not name Barlow Semi Condensed weights').toBeDefined()
+  return weights!.split(';').map(Number)
 }
 
 describe('the web-font request in index.html', () => {
-  it('asks for exactly the Inter weights the app uses, plus the 400 body weight', () => {
+  it('asks for exactly the Barlow Semi Condensed weights the app uses, plus the 400 body weight', () => {
     const used = new Set<number>([400])
     for (const file of sourceFiles(join(ROOT, 'src'))) {
       for (const match of readFileSync(file, 'utf8').matchAll(/\bfont-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)\b/g)) {
@@ -52,7 +52,11 @@ describe('the web-font request in index.html', () => {
       }
     }
 
-    expect(requestedInterWeights()).toEqual([...used].sort((a, b) => a - b))
+    expect(requestedBodyWeights()).toEqual([...used].sort((a, b) => a - b))
+  })
+
+  it('asks for the display face in the one weight headings are set in', () => {
+    expect(indexHtml).toMatch(/family=Barlow\+Condensed:wght@700&/)
   })
 
   it('does not load a family nothing sets', () => {

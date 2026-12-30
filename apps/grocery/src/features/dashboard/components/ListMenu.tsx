@@ -95,11 +95,11 @@ export function ListMenu({ onShare, onCheckOffLink, onJoin }: ListMenuProps) {
         onClick={() => (open ? close() : setOpen(true))}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex items-center gap-1 min-w-0 max-w-full rounded-lg -ml-1 px-1 py-0.5 hover:bg-surface-hover cursor-pointer"
+        className="inline-flex items-center gap-1.5 min-w-0 max-w-full min-h-11 cursor-pointer"
       >
-        <h1 className="min-w-0 text-base font-bold text-text-primary truncate">{activeList.name}</h1>
+        <h1 className="min-w-0 font-display text-[28px] leading-tight font-bold truncate">{activeList.name}</h1>
         <ChevronDown
-          className={cn('w-4 h-4 text-text-muted shrink-0 transition-transform', open && 'rotate-180')}
+          className={cn('w-5 h-5 shrink-0 transition-transform', open && 'rotate-180')}
         />
       </button>
 
@@ -107,7 +107,7 @@ export function ListMenu({ onShare, onCheckOffLink, onJoin }: ListMenuProps) {
         <div
           role="menu"
           aria-label="Lists"
-          className="absolute left-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] bg-surface-tile border border-line rounded-xl shadow-lg z-50 py-1 animate-in fade-in duration-100"
+          className="absolute left-0 top-full mt-1 w-64 max-w-[calc(100vw-2rem)] bg-surface-tile border border-line rounded-xl shadow-[var(--shadow-dialog)] z-50 py-1 animate-in fade-in duration-100"
         >
           {mode === 'menu' ? (
             <>

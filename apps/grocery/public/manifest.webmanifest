@@ -10,8 +10,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#2C1C11",
+  "theme_color": "#140C06",
   "orientation": "any",
   "categories": [
     "shopping",
