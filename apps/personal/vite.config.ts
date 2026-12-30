@@ -1,11 +1,10 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -15,9 +14,7 @@ export default defineConfig({
     },
   },
   build: {
-    // Same floor as the grocery app, for the same reason: Tailwind v4 emits
-    // oklch()/color-mix()/@property with no fallbacks. index.html carries the
-    // notice older browsers get instead.
+    // Same floor as the grocery app, so both are built for the same browsers.
     target: ['safari16.4', 'ios16.4', 'chrome111', 'edge111', 'firefox114'],
   },
   test: {

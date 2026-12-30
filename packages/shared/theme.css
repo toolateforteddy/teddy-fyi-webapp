@@ -1,10 +1,10 @@
-/* Shared branding for both apps on teddy.fyi. Imported first by each app's own
-   stylesheet, which then adds whatever is only true of that app.
+/* Shared branding for the grocery and todo apps. Imported first by each app's own
+   stylesheet, which then adds whatever is only true of that app. The personal
+   site does not use it: see apps/personal/src/index.css.
 
    What belongs here: the palette, the typeface, base document typography, and
    the chrome that should look the same on both (scrollbars, reduced motion).
-   What does not: the grocery app's frame/nav layout, which the personal site
-   has no use for. */
+   What does not: either app's frame/nav layout. */
 
 @import "tailwindcss";
 
@@ -18,7 +18,7 @@
    that cannot be told to be something else in the other scheme.
 
    **The dark scheme is the default, and it is what renders with no attribute
-   set at all.** That is what keeps the personal site, which has no theme
+   set at all.** That is what keeps the todo app, which has no theme
    switch and never sets the attribute, byte-for-byte what it was; the light
    values below simply never match there. The grocery app always stamps
    `data-theme="dark"` or `data-theme="light"` on <html> (see its

@@ -101,14 +101,16 @@ vocabulary.
 Only the grocery app switches. It stamps `data-theme` on `<html>` from an inline
 script in its `index.html` before the first paint, and again from
 `src/features/theme` as the preference or the OS setting changes; the setting
-itself lives in Settings → Appearance. The personal site never sets the
-attribute, so it gets the dark values and is unchanged.
+itself lives in Settings → Appearance. The personal site doesn't
+use this file at all: it has one plain stylesheet, `apps/personal/src/index.css`,
+with its own light and dark colours.
 
 ## Browser support
 
-Pinned to Safari/iOS 16.4+ in both apps' `vite.config.ts`, because Tailwind v4
+Pinned to Safari/iOS 16.4+ in each app's `vite.config.ts`, because Tailwind v4
 emits `oklch()`/`color-mix()`/`@property` with no fallbacks. Older browsers get
-the static notice in `index.html` instead of an unreadably broken page.
+the static notice in `index.html` instead of an unreadably broken page. The
+personal site has no Tailwind, so it has no notice.
 
 ## Other docs
 
